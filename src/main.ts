@@ -923,10 +923,10 @@ class OnlineImageCropperApp {
 
   private updateCreditsBadge(): void {
     if (getProKey()) {
-      this.aiCreditsBadge.textContent = 'Pro Active';
+      this.aiCreditsBadge.textContent = 'Pro';
     } else {
       const rem = getFreeRemainingLocal();
-      this.aiCreditsBadge.textContent = `${rem} Free AI Crop${rem === 1 ? '' : 's'}`;
+      this.aiCreditsBadge.textContent = `${rem} AI`;
     }
   }
 
