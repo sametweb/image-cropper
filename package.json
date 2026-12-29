@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/generate-pages.mjs",
     "preview": "vite preview",
     "deploy": "npm run build && npx wrangler deploy",
+    "indexnow": "node scripts/ping-indexnow.mjs",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit && tsc -p tsconfig.worker.json --noEmit"
   },

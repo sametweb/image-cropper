@@ -383,4 +383,7 @@ ${PAGE_PRESETS.map((p) => `- [${p.title}](${SITE_URL}${p.path}): ${p.metaDescrip
 `;
 fs.writeFileSync(path.join(distDir, 'llms.txt'), llmsTxt, 'utf8');
 
-console.log(`Generated ${PAGE_PRESETS.length} preset pages + privacy, terms, 404, sitemap.xml, robots.txt, llms.txt in dist/.`);
+const INDEXNOW_KEY = 'oic-indexnow-8f4e2a1c9b7d6e3a';
+fs.writeFileSync(path.join(distDir, `${INDEXNOW_KEY}.txt`), `${INDEXNOW_KEY}\n`, 'utf8');
+
+console.log(`Generated ${PAGE_PRESETS.length} preset pages + privacy, terms, 404, sitemap.xml, robots.txt, llms.txt & IndexNow key in dist/.`);
