@@ -17,6 +17,7 @@
     }
   ],
   "vars": {
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
     "STRIPE_PRICE_PRO_MONTHLY": "price_1UrwlEQFf12TboEs2hHtlZhU",
     "STRIPE_PRICE_CREDIT_PACK": "price_1Urwt4QFf12TboEs8AETKZ2x",
     "STRIPE_MANAGED_PAYMENTS": "true"

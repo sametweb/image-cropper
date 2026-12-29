@@ -2,6 +2,7 @@ interface Env {
   ASSETS: Fetcher;
   LICENSES: KVNamespace;
   GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
   PRO_API_KEY?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_PRICE_PRO_MONTHLY?: string;
@@ -480,7 +481,8 @@ Rules:
 
   const userText = `Crop prompt: "${prompt}". Target aspect ratio preference: ${aspectRatio}. Return JSON with box_2d ([ymin, xmin, ymax, xmax] integers 0-1000), subject (short 2-5 word label), and note (1 short sentence explaining the framing).`;
 
-  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+  const geminiModel = (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
 
   const geminiRes = await fetch(geminiUrl, {
     method: 'POST',
