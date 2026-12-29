@@ -370,8 +370,8 @@ const llmsTxt = `# ${SITE_NAME}
 
 ## Pricing
 - Free Tier: Unlimited local manual cropping, bulk 50-photo center-crop to ZIP, circle transparent PNG, exact KB compression, live safe-zone overlays, printable 4x6" passport sheet, 1 saved workflow, and 3 free AI Prompt crops/day.
-- Pro Monthly ($7/month): 1,500 AI Prompt crops/month, Bulk 50-photo Prompt-to-ZIP, unlimited saved workflows, ad-free studio.
-- One-Time Credit Pack ($9): 500 non-expiring AI Prompt crops.
+- 500 AI Credit Pack ($5 one-time): 500 non-expiring AI Prompt crops for single and Bulk 50-photo ZIP batches, unlocked instantly via Stripe Checkout.
+- Pro Monthly ($9.99/month): 1,500 AI Prompt crops/month, Bulk 50-photo Prompt-to-ZIP, unlimited saved workflows, ad-free studio.
 
 ## Programmatic Tool Presets
 ${PAGE_PRESETS.map((p) => `- [${p.title}](${SITE_URL}${p.path}): ${p.metaDescription}`).join('\n')}

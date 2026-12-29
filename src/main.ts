@@ -1,9 +1,12 @@
 import './index.css';
 import {
   CropBox,
+  fetchLicenseStatus,
+  getCachedPaidCredits,
   getFreeRemainingLocal,
   getProKey,
   requestAiCrop,
+  setCachedPaidCredits,
   setProKey,
 } from './ai-crop';
 import { getPresetByPath, PagePresetConfig } from './presets';
@@ -38,7 +41,6 @@ interface SavedWorkflow {
 }
 
 const WORKFLOWS_KEY = 'oic_workflows_v1';
-const WEB3FORMS_KEY = '7c460b60-d618-4f98-9efb-cdc59ad3d7a1';
 const MAX_BULK_FILES = 50;
 
 const RATIO_MAP: Record<string, number | null> = {
@@ -579,9 +581,8 @@ class OnlineImageCropperApp {
   private proModal = document.getElementById('pro-modal') as HTMLDivElement;
   private closeProModalBtn = document.getElementById('close-pro-modal') as HTMLButtonElement;
   private proModalReason = document.getElementById('pro-modal-reason') as HTMLParagraphElement;
-  private proRequestForm = document.getElementById('pro-request-form') as HTMLFormElement;
-  private proEmailInput = document.getElementById('pro-email-input') as HTMLInputElement;
-  private proPlanSelect = document.getElementById('pro-plan-select') as HTMLSelectElement;
+  private checkoutStatusBanner = document.getElementById('checkout-status-banner') as HTMLDivElement;
+  private checkoutButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-checkout-plan]'));
   private proFormStatus = document.getElementById('pro-form-status') as HTMLDivElement;
   private proKeyInput = document.getElementById('pro-key-input') as HTMLInputElement;
   private saveProKeyBtn = document.getElementById('save-pro-key-btn') as HTMLButtonElement;
@@ -593,6 +594,7 @@ class OnlineImageCropperApp {
     this.updateCreditsBadge();
     this.renderSavedWorkflows();
     this.renderSafeZoneOverlay();
+    void this.initLicenseAndCheckoutReturn();
   }
 
   private applyPresetDefaults(): void {
@@ -840,22 +842,19 @@ class OnlineImageCropperApp {
       this.showView('upload');
     });
 
-    // Pro modal controls
+    // Pro modal & Stripe Checkout controls
     this.openProBtn.addEventListener('click', () => this.openProModal());
     this.closeProModalBtn.addEventListener('click', () => this.closeProModal());
     this.proModal.addEventListener('click', (e) => {
       if (e.target === this.proModal) this.closeProModal();
     });
-    this.saveProKeyBtn.addEventListener('click', () => {
-      const key = this.proKeyInput.value.trim();
-      setProKey(key);
-      this.updateCreditsBadge();
-      this.proFormStatus.textContent = key
-        ? '✓ Pro API key saved locally. Unlimited AI prompt crops & saved workflows unlocked.'
-        : 'Pro key cleared.';
-      this.proFormStatus.classList.remove('hidden');
-    });
-    this.proRequestForm.addEventListener('submit', (e) => void this.handleProRequestSubmit(e));
+    for (const btn of this.checkoutButtons) {
+      btn.addEventListener('click', () => {
+        const plan = btn.dataset.checkoutPlan === 'pro_monthly' ? 'pro_monthly' : 'credit_pack';
+        void this.startStripeCheckout(plan, btn);
+      });
+    }
+    this.saveProKeyBtn.addEventListener('click', () => void this.handleActivateKey());
   }
 
   private setMode(nextMode: AppMode): void {
@@ -923,7 +922,12 @@ class OnlineImageCropperApp {
 
   private updateCreditsBadge(): void {
     if (getProKey()) {
-      this.aiCreditsBadge.textContent = 'Pro';
+      const credits = getCachedPaidCredits();
+      if (credits !== null && credits < 9000) {
+        this.aiCreditsBadge.textContent = `${credits} AI`;
+      } else {
+        this.aiCreditsBadge.textContent = 'Pro';
+      }
     } else {
       const rem = getFreeRemainingLocal();
       this.aiCreditsBadge.textContent = `${rem} AI`;
@@ -1287,7 +1291,7 @@ class OnlineImageCropperApp {
       if (result.quotaExceeded) {
         this.aiStatusMsg.textContent = result.error || 'Daily 3 free AI crops used.';
         this.openProModal(
-          'You have used your 3 free AI prompt crops for today. Grab a $9 one-time credit pack (500 crops) or $7/mo Pro for unlimited bulk prompt cropping.',
+          'You have used your 3 free AI prompt crops for today. Grab a $5 one-time Credit Pack (500 crops) or $9.99/mo Pro for bulk prompt cropping.',
         );
         return;
       }
@@ -1520,7 +1524,7 @@ class OnlineImageCropperApp {
 
     if (!getProKey() && this.bulkItems.length > getFreeRemainingLocal()) {
       this.openProModal(
-        `You have ${this.bulkItems.length} images queued and ${getFreeRemainingLocal()} free AI prompt crop(s) remaining today. Upgrade to $7/mo Pro or grab the $9 Credit Pack (500 crops) for bulk AI prompting—or use free local "Center-Crop All" anytime.`,
+        `You have ${this.bulkItems.length} images queued and ${getFreeRemainingLocal()} free AI prompt crop(s) remaining today. Grab the $5 Credit Pack (500 crops) or $9.99/mo Pro for bulk AI prompting—or use free local "Center-Crop All" anytime.`,
       );
       return;
     }
@@ -1607,7 +1611,7 @@ class OnlineImageCropperApp {
     const existing = this.loadWorkflows();
     if (!getProKey() && existing.length >= 1) {
       this.openProModal(
-        'Free accounts include 1 saved workflow. Upgrade to Pro ($7/mo) to save unlimited custom multi-aspect e-commerce and social presets.',
+        'Free accounts include 1 saved workflow. Grab the $5 Credit Pack or $9.99/mo Pro to save unlimited custom multi-aspect e-commerce and social presets.',
       );
       return;
     }
@@ -1700,35 +1704,142 @@ class OnlineImageCropperApp {
     this.proModal.classList.add('hidden');
   }
 
-  private async handleProRequestSubmit(e: Event): Promise<void> {
-    e.preventDefault();
-    const email = this.proEmailInput.value.trim();
-    const plan = this.proPlanSelect.value;
-    if (!email) return;
+  // Stripe Prebuilt Checkout & Cloudflare KV Instant Auto-Unlock
+  private async initLicenseAndCheckoutReturn(): Promise<void> {
+    const params = new URLSearchParams(window.location.search);
+    const checkoutState = params.get('checkout');
+    const sessionId = params.get('session_id');
 
-    this.proFormStatus.textContent = 'Sending Pro access request...';
-    this.proFormStatus.classList.remove('hidden');
+    if (checkoutState === 'success' && sessionId) {
+      this.openProModal();
+      this.checkoutStatusBanner.classList.remove('hidden');
+      this.checkoutStatusBanner.innerHTML = 'Verifying your Stripe payment &amp; unlocking AI credits...';
+
+      try {
+        const res = await fetch(`/api/claim-checkout?session_id=${encodeURIComponent(sessionId)}`);
+        const data = (await res.json()) as {
+          ok?: boolean;
+          key?: string;
+          plan?: string;
+          creditsRemaining?: number;
+          error?: string;
+        };
+
+        if (res.ok && data.ok && data.key) {
+          setProKey(data.key);
+          setCachedPaidCredits(typeof data.creditsRemaining === 'number' ? data.creditsRemaining : 500);
+          this.proKeyInput.value = data.key;
+          this.updateCreditsBadge();
+
+          const planLabel = data.plan === 'pro_monthly' ? 'Pro Monthly (1,500/mo)' : '500 AI Credit Pack';
+          this.checkoutStatusBanner.innerHTML = `
+            <div class="font-bold">✓ Payment confirmed — ${escapeHtml(planLabel)} unlocked!</div>
+            <div>Credits ready: <strong>${data.creditsRemaining ?? 500}</strong> AI prompt crops. Save your reusable license key for any browser:</div>
+            <div class="flex items-center gap-2 pt-1">
+              <code class="px-2 py-1 rounded bg-background-dark border border-border-dark text-text-main select-all">${escapeHtml(data.key)}</code>
+              <button type="button" id="copy-license-key-btn" class="px-2.5 py-1 rounded bg-accent-green text-background-dark font-bold cursor-pointer">Copy Key</button>
+            </div>
+          `;
+          document.getElementById('copy-license-key-btn')?.addEventListener('click', (e) => {
+            const btn = e.currentTarget as HTMLButtonElement;
+            void navigator.clipboard?.writeText(data.key || '').then(() => {
+              btn.textContent = 'Copied ✓';
+            });
+          });
+          this.aiStatusMsg.textContent = `✓ Unlocked ${data.creditsRemaining ?? 500} AI credits via Stripe Checkout.`;
+        } else {
+          this.checkoutStatusBanner.innerHTML = escapeHtml(
+            data.error || 'Could not verify checkout session yet. Refresh in a few seconds.',
+          );
+        }
+      } catch {
+        this.checkoutStatusBanner.textContent = 'Network error verifying checkout. Please refresh this page.';
+      }
+
+      // Clean checkout params from URL after handling
+      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+      return;
+    }
+
+    if (checkoutState === 'canceled') {
+      this.aiStatusMsg.textContent = 'Checkout canceled — your free local studio & 3 daily AI crops remain ready.';
+      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
+    const existingKey = getProKey();
+    if (existingKey) {
+      const status = await fetchLicenseStatus(existingKey);
+      if (status.valid) {
+        this.updateCreditsBadge();
+      }
+    }
+  }
+
+  private async startStripeCheckout(plan: 'credit_pack' | 'pro_monthly', btn: HTMLButtonElement): Promise<void> {
+    const origText = btn.textContent || '';
+    btn.disabled = true;
+    btn.textContent = 'OPENING STRIPE...';
+    this.checkoutStatusBanner.classList.add('hidden');
 
     try {
-      const res = await fetch('https://api.web3forms.com/submit', {
+      const res = await fetch('/api/checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: `OnlineImageCropper Pro Request (${plan})`,
-          email,
           plan,
-          page: window.location.href,
+          returnPath: window.location.pathname,
         }),
       });
-      if (res.ok) {
-        this.proFormStatus.textContent = `✓ Request received for ${email} (${plan}). We will email your Stripe checkout link & Pro key shortly.`;
-        this.proEmailInput.value = '';
-      } else {
-        this.proFormStatus.textContent = 'Could not submit right now. Please try again shortly.';
+      const data = (await res.json()) as { ok?: boolean; url?: string; error?: string };
+      if (res.ok && data.ok && data.url) {
+        window.location.href = data.url;
+        return;
       }
+      this.checkoutStatusBanner.classList.remove('hidden');
+      this.checkoutStatusBanner.textContent = data.error || 'Unable to start Stripe Checkout right now.';
     } catch {
-      this.proFormStatus.textContent = 'Network error — please try again.';
+      this.checkoutStatusBanner.classList.remove('hidden');
+      this.checkoutStatusBanner.textContent = 'Network error contacting checkout endpoint.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
+  private async handleActivateKey(): Promise<void> {
+    const key = this.proKeyInput.value.trim();
+    if (!key) {
+      setProKey('');
+      this.updateCreditsBadge();
+      this.proFormStatus.textContent = 'License key cleared.';
+      this.proFormStatus.classList.remove('hidden');
+      return;
+    }
+
+    this.saveProKeyBtn.disabled = true;
+    this.saveProKeyBtn.textContent = 'Checking...';
+    this.proFormStatus.classList.remove('hidden');
+    this.proFormStatus.textContent = 'Verifying license key...';
+
+    try {
+      const status = await fetchLicenseStatus(key);
+      if (status.valid) {
+        setProKey(key);
+        setCachedPaidCredits(status.remaining);
+        this.updateCreditsBadge();
+        const label =
+          status.remaining >= 9000
+            ? 'Pro Master key active (unlimited AI crops).'
+            : `✓ License active — ${status.remaining} AI prompt crops remaining.`;
+        this.proFormStatus.textContent = label;
+      } else {
+        this.proFormStatus.textContent = 'Key not recognized or expired. Check your key or grab a $5 Credit Pack above.';
+      }
+    } finally {
+      this.saveProKeyBtn.disabled = false;
+      this.saveProKeyBtn.textContent = 'Activate Key';
     }
   }
 

@@ -10,6 +10,17 @@
     "run_worker_first": true,
     "not_found_handling": "404-page"
   },
+  "kv_namespaces": [
+    {
+      "binding": "LICENSES",
+      "id": "7201ad917d2f477089ee67adea8dd763"
+    }
+  ],
+  "vars": {
+    "STRIPE_PRICE_PRO_MONTHLY": "price_1UrwlEQFf12TboEs2hHtlZhU",
+    "STRIPE_PRICE_CREDIT_PACK": "price_1Urwt4QFf12TboEs8AETKZ2x",
+    "STRIPE_MANAGED_PAYMENTS": "true"
+  },
   "observability": {
     "enabled": true,
     "traces": {

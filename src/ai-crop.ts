@@ -20,6 +20,7 @@ export interface AiCropResponse {
 
 const LOCAL_USAGE_KEY = 'oic_ai_crops_used_v1';
 const PRO_KEY_STORAGE = 'oic_pro_key_v1';
+const PAID_CREDITS_STORAGE = 'oic_paid_credits_v1';
 
 export function getProKey(): string {
   try {
@@ -32,14 +33,40 @@ export function getProKey(): string {
 export function setProKey(key: string): void {
   try {
     if (key.trim()) localStorage.setItem(PRO_KEY_STORAGE, key.trim());
-    else localStorage.removeItem(PRO_KEY_STORAGE);
+    else {
+      localStorage.removeItem(PRO_KEY_STORAGE);
+      localStorage.removeItem(PAID_CREDITS_STORAGE);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function getCachedPaidCredits(): number | null {
+  try {
+    const raw = localStorage.getItem(PAID_CREDITS_STORAGE);
+    if (raw === null) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedPaidCredits(credits: number | null): void {
+  try {
+    if (credits === null) localStorage.removeItem(PAID_CREDITS_STORAGE);
+    else localStorage.setItem(PAID_CREDITS_STORAGE, String(Math.max(0, Math.round(credits))));
   } catch {
     // ignore
   }
 }
 
 export function getFreeRemainingLocal(): number {
-  if (getProKey()) return 9999;
+  if (getProKey()) {
+    const cached = getCachedPaidCredits();
+    return cached !== null ? cached : 500;
+  }
   try {
     const today = new Date().toISOString().slice(0, 10);
     const raw = localStorage.getItem(LOCAL_USAGE_KEY);
@@ -53,7 +80,16 @@ export function getFreeRemainingLocal(): number {
 }
 
 export function recordLocalAiUse(serverRemaining?: number): number {
-  if (getProKey()) return 9999;
+  if (getProKey()) {
+    if (typeof serverRemaining === 'number') {
+      setCachedPaidCredits(serverRemaining);
+      return serverRemaining;
+    }
+    const cached = getCachedPaidCredits();
+    const next = cached !== null ? Math.max(0, cached - 1) : 500;
+    setCachedPaidCredits(next);
+    return next;
+  }
   const today = new Date().toISOString().slice(0, 10);
   const currentRem = getFreeRemainingLocal();
   const nextRem = typeof serverRemaining === 'number' ? serverRemaining : Math.max(0, currentRem - 1);
@@ -63,6 +99,31 @@ export function recordLocalAiUse(serverRemaining?: number): number {
     // ignore
   }
   return nextRem;
+}
+
+export async function fetchLicenseStatus(key: string): Promise<{
+  valid: boolean;
+  remaining: number;
+  plan?: string | null;
+}> {
+  if (!key.trim()) return { valid: false, remaining: 0 };
+  try {
+    const res = await fetch('/api/license/status', {
+      headers: { 'X-Pro-Key': key.trim() },
+    });
+    if (!res.ok) return { valid: false, remaining: 0 };
+    const data = (await res.json()) as { valid?: boolean; remaining?: number; plan?: string | null };
+    if (data.valid && typeof data.remaining === 'number') {
+      setCachedPaidCredits(data.remaining);
+    }
+    return {
+      valid: Boolean(data.valid),
+      remaining: Number(data.remaining) || 0,
+      plan: data.plan || null,
+    };
+  } catch {
+    return { valid: false, remaining: 0 };
+  }
 }
 
 /** Downscale image locally in Canvas to <=512px JPEG (~25-35KB) before sending to Vision API */
@@ -257,7 +318,7 @@ export async function requestAiCrop(
 
     const data = (await res.json()) as AiCropResponse;
 
-    if (res.status === 429 || data.quotaExceeded) {
+    if (res.status === 429 || res.status === 402 || data.quotaExceeded) {
       recordLocalAiUse(0);
       return {
         box: { x: 0, y: 0, width: imgW, height: imgH },

@@ -460,64 +460,80 @@
 
     <!-- Pro / Credit Pack Upgrade Modal -->
     <div id="pro-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Upgrade to Pro AI Cropping">
-      <div class="w-full max-w-xl rounded-lg border border-primary/40 bg-surface p-6 shadow-2xl space-y-5">
+      <div class="w-full max-w-xl rounded-lg border border-primary/40 bg-surface p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <div class="text-[10px] font-mono text-primary tracking-widest uppercase">PRO AI PROMPT &amp; BULK CREDITS</div>
-            <h2 class="text-xl font-bold text-text-main mt-1">Unlimited AI Prompt Cropping &amp; Bulk Workflows</h2>
+            <div class="text-[10px] font-mono text-primary tracking-widest uppercase">STRIPE CHECKOUT · INSTANT AUTO-UNLOCK</div>
+            <h2 class="text-xl font-bold text-text-main mt-1">AI Prompt Credits &amp; Bulk Pro Workflows</h2>
           </div>
           <button id="close-pro-modal" type="button" class="text-text-muted hover:text-text-main font-mono text-lg px-2 cursor-pointer">×</button>
         </div>
 
         <p id="pro-modal-reason" class="text-xs sm:text-sm text-text-muted leading-relaxed">
-          Manual local cropping &amp; batch ZIP downloads stay free forever. Upgrade for unlimited Gemini Vision Prompt-to-Crop across 50-photo batches and unlimited saved multi-aspect workflows.
+          Manual local cropping &amp; batch ZIP downloads stay free forever. Grab a one-time credit pack or monthly Pro plan for Gemini Flash Prompt-to-Crop across 50-photo batches—unlocked automatically right after Stripe Checkout.
         </p>
 
+        <!-- Checkout Status / Instant License Banner -->
+        <div id="checkout-status-banner" class="hidden rounded border border-accent-green/40 bg-accent-green/10 p-3.5 text-xs font-mono text-accent-green space-y-2"></div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded border border-primary/40 bg-background-dark p-4">
-            <div class="text-xs font-mono text-primary font-bold">PRO MONTHLY</div>
-            <div class="text-2xl font-bold font-mono text-text-main mt-1">$7 <span class="text-xs text-text-muted font-normal">/ month</span></div>
-            <ul class="text-xs text-text-muted space-y-1.5 mt-3">
-              <li>✓ 1,500 AI Prompt Crops / mo</li>
-              <li>✓ Bulk 50-photo Prompt → ZIP</li>
-              <li>✓ Unlimited Saved Workflows</li>
-              <li>✓ Ad-free studio workspace</li>
-            </ul>
+          <div class="rounded border border-accent-green/50 bg-background-dark p-4 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-mono text-accent-green font-bold">500 AI CREDIT PACK</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-accent-green/15 text-accent-green">POPULAR</span>
+              </div>
+              <div class="text-2xl font-bold font-mono text-text-main mt-1">$5 <span class="text-xs text-text-muted font-normal">one-time</span></div>
+              <ul class="text-xs text-text-muted space-y-1.5 mt-3">
+                <li>✓ 500 AI Prompt Crops (never expire)</li>
+                <li>✓ Bulk 50-photo Prompt → ZIP</li>
+                <li>✓ Zero subscription commitment</li>
+                <li>✓ 100% local full-res Canvas privacy</li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              data-checkout-plan="credit_pack"
+              class="w-full h-10 rounded bg-accent-green text-background-dark font-bold text-xs font-mono hover:brightness-110 transition-all cursor-pointer"
+            >
+              BUY 500 CREDITS — $5 →
+            </button>
           </div>
-          <div class="rounded border border-border-dark bg-background-dark p-4">
-            <div class="text-xs font-mono text-accent-green font-bold">ONE-TIME CREDIT PACK</div>
-            <div class="text-2xl font-bold font-mono text-text-main mt-1">$9 <span class="text-xs text-text-muted font-normal">one-time</span></div>
-            <ul class="text-xs text-text-muted space-y-1.5 mt-3">
-              <li>✓ 500 AI Prompt Crops (never expire)</li>
-              <li>✓ Works on Bulk 50-photo batches</li>
-              <li>✓ Zero subscription commitment</li>
-              <li>✓ Full-res local Canvas privacy</li>
-            </ul>
+
+          <div class="rounded border border-primary/40 bg-background-dark p-4 flex flex-col justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono text-primary font-bold">PRO MONTHLY</div>
+              <div class="text-2xl font-bold font-mono text-text-main mt-1">$9.99 <span class="text-xs text-text-muted font-normal">/ month</span></div>
+              <ul class="text-xs text-text-muted space-y-1.5 mt-3">
+                <li>✓ 1,500 AI Prompt Crops / mo</li>
+                <li>✓ Bulk 50-photo Prompt → ZIP</li>
+                <li>✓ Unlimited Saved Workflows</li>
+                <li>✓ Ad-free studio workspace</li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              data-checkout-plan="pro_monthly"
+              class="w-full h-10 rounded bg-primary text-background-dark font-bold text-xs font-mono hover:bg-primary/90 transition-all cursor-pointer"
+            >
+              SUBSCRIBE — $9.99/MO →
+            </button>
           </div>
         </div>
 
-        <!-- Instant Early-Access / Checkout Request Form -->
-        <form id="pro-request-form" class="space-y-2.5 pt-2 border-t border-border-dark">
-          <label for="pro-email-input" class="block text-xs font-mono text-text-main">Get instant Pro access link (Stripe checkout &amp; API key):</label>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="pro-email-input" type="email" required placeholder="you@company.com" class="flex-1 h-10 bg-background-dark border border-border-dark rounded px-3 text-sm text-text-main focus:outline-none focus:border-primary" />
-            <select id="pro-plan-select" class="h-10 bg-background-dark border border-border-dark rounded px-2.5 text-xs font-mono text-text-main">
-              <option value="$7/mo Pro">$7/mo Pro</option>
-              <option value="$9 Credit Pack">$9 Pack (500 crops)</option>
-            </select>
-            <button type="submit" class="h-10 px-4 rounded bg-primary text-background-dark font-bold text-xs font-mono hover:bg-primary/90 cursor-pointer shrink-0">
-              GET PRO KEY →
+        <div class="text-[11px] font-mono text-text-muted text-center">
+          Secured by Stripe Managed Payments · Instant browser unlock + reusable license key
+        </div>
+
+        <!-- Existing Key Unlock -->
+        <div class="pt-3 border-t border-border-dark space-y-2">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input id="pro-key-input" type="text" placeholder="Already have a license key (oic_...)? Paste it here..." class="flex-1 h-9 bg-background-dark border border-border-dark rounded px-3 text-xs font-mono text-text-main" />
+            <button id="save-pro-key-btn" type="button" class="h-9 px-3 rounded border border-border-dark text-xs font-mono text-text-main hover:border-primary hover:text-primary cursor-pointer">
+              Activate Key
             </button>
           </div>
           <div id="pro-form-status" class="text-xs font-mono text-accent-green hidden"></div>
-        </form>
-
-        <!-- Existing Key Unlock -->
-        <div class="pt-3 border-t border-border-dark flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <input id="pro-key-input" type="text" placeholder="Already have a Pro key? Paste it here..." class="flex-1 h-9 bg-background-dark border border-border-dark rounded px-3 text-xs font-mono text-text-main" />
-          <button id="save-pro-key-btn" type="button" class="h-9 px-3 rounded border border-border-dark text-xs font-mono text-text-main hover:border-primary hover:text-primary cursor-pointer">
-            Activate Key
-          </button>
         </div>
       </div>
     </div>

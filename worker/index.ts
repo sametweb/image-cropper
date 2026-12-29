@@ -1,7 +1,12 @@
 interface Env {
   ASSETS: Fetcher;
+  LICENSES: KVNamespace;
   GEMINI_API_KEY?: string;
   PRO_API_KEY?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_PRICE_PRO_MONTHLY?: string;
+  STRIPE_PRICE_CREDIT_PACK?: string;
+  STRIPE_MANAGED_PAYMENTS?: string;
 }
 
 interface AiCropRequest {
@@ -11,8 +16,43 @@ interface AiCropRequest {
   aspectRatio?: string;
 }
 
+interface CheckoutRequest {
+  plan: 'credit_pack' | 'pro_monthly';
+  returnPath?: string;
+}
+
+interface LicenseRecord {
+  key: string;
+  plan: 'credit_pack' | 'pro_monthly';
+  creditsRemaining: number;
+  monthlyResetMonth?: string;
+  email?: string;
+  customerId?: string;
+  subscriptionId?: string;
+  sessionId: string;
+  active: boolean;
+  createdAt: string;
+}
+
+interface StripeSession {
+  id: string;
+  url?: string;
+  status?: string;
+  payment_status?: string;
+  mode?: string;
+  customer?: string;
+  subscription?: string;
+  customer_details?: { email?: string | null };
+  metadata?: Record<string, string>;
+  line_items?: { data?: Array<{ price?: { id?: string } }> };
+}
+
 const FREE_DAILY_LIMIT = 3;
-const MAX_BASE64_BYTES = 360_000; // ~260KB binary thumbnail ceiling
+const CREDIT_PACK_AMOUNT = 500;
+const PRO_MONTHLY_AMOUNT = 1500;
+const MAX_BASE64_BYTES = 360_000;
+const STRIPE_API_VERSION = '2026-04-22.dahlia';
+const SITE_ORIGIN = 'https://onlineimagecropper.com';
 
 function jsonResponse(data: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
@@ -25,6 +65,295 @@ function jsonResponse(data: unknown, status = 200, extraHeaders: Record<string, 
       'X-Content-Type-Options': 'nosniff',
       ...extraHeaders,
     },
+  });
+}
+
+function generateLicenseKey(plan: 'credit_pack' | 'pro_monthly'): string {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `oic_${plan === 'pro_monthly' ? 'pro' : 'cr'}_${hex}`;
+}
+
+function currentMonthKey(): string {
+  return new Date().toISOString().slice(0, 7); // YYYY-MM
+}
+
+async function stripeRequest(
+  env: Env,
+  path: string,
+  options: { method?: 'GET' | 'POST'; params?: URLSearchParams } = {},
+): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
+  if (!env.STRIPE_SECRET_KEY) {
+    return { ok: false, status: 503, data: { error: { message: 'Stripe secret key not configured.' } } };
+  }
+
+  const method = options.method || 'GET';
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+    'Stripe-Version': STRIPE_API_VERSION,
+  };
+  let body: string | undefined;
+  if (method === 'POST' && options.params) {
+    headers['Content-Type'] = 'application/x-www-form-urlencoded';
+    body = options.params.toString();
+  }
+
+  const res = await fetch(`https://api.stripe.com${path}`, {
+    method,
+    headers,
+    body,
+  });
+
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  return { ok: res.ok, status: res.status, data };
+}
+
+async function resolveLicense(env: Env, rawKey: string): Promise<{
+  kind: 'none' | 'master' | 'kv';
+  valid: boolean;
+  record?: LicenseRecord;
+  remaining: number;
+  plan?: string;
+}> {
+  const key = rawKey.trim();
+  if (!key) return { kind: 'none', valid: false, remaining: 0 };
+
+  if (env.PRO_API_KEY && key === env.PRO_API_KEY) {
+    return { kind: 'master', valid: true, remaining: 9999, plan: 'pro_master' };
+  }
+
+  const raw = await env.LICENSES.get(`license:${key}`);
+  if (!raw) return { kind: 'none', valid: false, remaining: 0 };
+
+  let record: LicenseRecord;
+  try {
+    record = JSON.parse(raw) as LicenseRecord;
+  } catch {
+    return { kind: 'none', valid: false, remaining: 0 };
+  }
+
+  if (!record.active) {
+    return { kind: 'kv', valid: false, record, remaining: 0, plan: record.plan };
+  }
+
+  // Monthly subscription allowance refresh check
+  if (record.plan === 'pro_monthly') {
+    const thisMonth = currentMonthKey();
+    if (record.monthlyResetMonth !== thisMonth && record.subscriptionId && env.STRIPE_SECRET_KEY) {
+      const subRes = await stripeRequest(
+        env,
+        `/v1/subscriptions/${encodeURIComponent(record.subscriptionId)}`,
+      );
+      if (subRes.ok) {
+        const subStatus = String(subRes.data.status || '');
+        if (subStatus === 'active' || subStatus === 'trialing') {
+          record.creditsRemaining = PRO_MONTHLY_AMOUNT;
+          record.monthlyResetMonth = thisMonth;
+          await env.LICENSES.put(`license:${key}`, JSON.stringify(record));
+        } else if (subStatus === 'canceled' || subStatus === 'unpaid' || subStatus === 'incomplete_expired') {
+          record.active = false;
+          record.creditsRemaining = 0;
+          await env.LICENSES.put(`license:${key}`, JSON.stringify(record));
+          return { kind: 'kv', valid: false, record, remaining: 0, plan: record.plan };
+        }
+      }
+    }
+  }
+
+  return {
+    kind: 'kv',
+    valid: true,
+    record,
+    remaining: Math.max(0, record.creditsRemaining),
+    plan: record.plan,
+  };
+}
+
+async function handleCreateCheckout(request: Request, env: Env): Promise<Response> {
+  if (request.method === 'OPTIONS') return jsonResponse({ ok: true });
+  if (request.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405);
+
+  if (!env.STRIPE_SECRET_KEY) {
+    return jsonResponse(
+      {
+        error: 'Stripe checkout is almost ready — STRIPE_SECRET_KEY is not configured on this Worker yet.',
+        configured: false,
+      },
+      503,
+    );
+  }
+
+  let body: CheckoutRequest;
+  try {
+    body = (await request.json()) as CheckoutRequest;
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON payload' }, 400);
+  }
+
+  const plan = body.plan === 'pro_monthly' ? 'pro_monthly' : 'credit_pack';
+  const priceId =
+    plan === 'pro_monthly'
+      ? env.STRIPE_PRICE_PRO_MONTHLY || 'price_1UrwlEQFf12TboEs2hHtlZhU'
+      : env.STRIPE_PRICE_CREDIT_PACK || 'price_1Urwt4QFf12TboEs8AETKZ2x';
+
+  const mode = plan === 'pro_monthly' ? 'subscription' : 'payment';
+  const safePath =
+    typeof body.returnPath === 'string' && body.returnPath.startsWith('/') && !body.returnPath.startsWith('//')
+      ? body.returnPath.split('?')[0]
+      : '/';
+
+  const params = new URLSearchParams();
+  params.set('mode', mode);
+  params.set('line_items[0][price]', priceId);
+  params.set('line_items[0][quantity]', '1');
+  params.set('success_url', `${SITE_ORIGIN}${safePath}?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
+  params.set('cancel_url', `${SITE_ORIGIN}${safePath}?checkout=canceled`);
+  params.set('metadata[plan]', plan);
+  params.set('metadata[app]', 'onlineimagecropper');
+  if (env.STRIPE_MANAGED_PAYMENTS !== 'false') {
+    params.set('managed_payments[enabled]', 'true');
+  }
+
+  const stripeRes = await stripeRequest(env, '/v1/checkout/sessions', {
+    method: 'POST',
+    params,
+  });
+
+  if (!stripeRes.ok) {
+    const errObj = stripeRes.data.error as { message?: string } | undefined;
+    console.error(
+      JSON.stringify({
+        event: 'stripe_checkout_error',
+        status: stripeRes.status,
+        message: errObj?.message || 'Unknown Stripe error',
+      }),
+    );
+    return jsonResponse(
+      { error: errObj?.message || 'Could not start Stripe Checkout session.' },
+      502,
+    );
+  }
+
+  const session = stripeRes.data as unknown as StripeSession;
+  if (!session.url) {
+    return jsonResponse({ error: 'Stripe did not return a checkout URL.' }, 502);
+  }
+
+  return jsonResponse({
+    ok: true,
+    url: session.url,
+    sessionId: session.id,
+    plan,
+  });
+}
+
+async function handleClaimCheckout(request: Request, env: Env): Promise<Response> {
+  if (request.method === 'OPTIONS') return jsonResponse({ ok: true });
+  if (request.method !== 'GET') return jsonResponse({ error: 'Method not allowed' }, 405);
+
+  const url = new URL(request.url);
+  const sessionId = (url.searchParams.get('session_id') || '').trim();
+  if (!sessionId || !sessionId.startsWith('cs_') || sessionId.length > 140) {
+    return jsonResponse({ error: 'Invalid checkout session_id.' }, 400);
+  }
+
+  // Idempotent check: return existing key if this session was already claimed
+  const existingKey = await env.LICENSES.get(`session:${sessionId}`);
+  if (existingKey) {
+    const raw = await env.LICENSES.get(`license:${existingKey}`);
+    if (raw) {
+      const record = JSON.parse(raw) as LicenseRecord;
+      return jsonResponse({
+        ok: true,
+        key: record.key,
+        plan: record.plan,
+        creditsRemaining: record.creditsRemaining,
+        email: record.email || '',
+        alreadyClaimed: true,
+      });
+    }
+  }
+
+  if (!env.STRIPE_SECRET_KEY) {
+    return jsonResponse({ error: 'Stripe verification is not configured yet.', configured: false }, 503);
+  }
+
+  const stripeRes = await stripeRequest(
+    env,
+    `/v1/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=line_items`,
+  );
+
+  if (!stripeRes.ok) {
+    const errObj = stripeRes.data.error as { message?: string } | undefined;
+    return jsonResponse(
+      { error: errObj?.message || 'Could not verify Stripe Checkout session.' },
+      400,
+    );
+  }
+
+  const session = stripeRes.data as unknown as StripeSession;
+  const isPaid =
+    session.status === 'complete' &&
+    (session.payment_status === 'paid' || session.payment_status === 'no_payment_required');
+
+  if (!isPaid) {
+    return jsonResponse(
+      { error: 'Checkout payment has not completed yet. Please wait a moment and retry.' },
+      402,
+    );
+  }
+
+  const proPriceId = env.STRIPE_PRICE_PRO_MONTHLY || 'price_1UrwlEQFf12TboEs2hHtlZhU';
+  const linePriceId = session.line_items?.data?.[0]?.price?.id;
+  const isMonthly =
+    session.mode === 'subscription' ||
+    session.metadata?.plan === 'pro_monthly' ||
+    linePriceId === proPriceId;
+
+  const plan: 'credit_pack' | 'pro_monthly' = isMonthly ? 'pro_monthly' : 'credit_pack';
+  const credits = isMonthly ? PRO_MONTHLY_AMOUNT : CREDIT_PACK_AMOUNT;
+  const licenseKey = generateLicenseKey(plan);
+
+  const record: LicenseRecord = {
+    key: licenseKey,
+    plan,
+    creditsRemaining: credits,
+    ...(isMonthly ? { monthlyResetMonth: currentMonthKey() } : {}),
+    email: session.customer_details?.email || undefined,
+    customerId: typeof session.customer === 'string' ? session.customer : undefined,
+    subscriptionId: typeof session.subscription === 'string' ? session.subscription : undefined,
+    sessionId,
+    active: true,
+    createdAt: new Date().toISOString(),
+  };
+
+  await env.LICENSES.put(`license:${licenseKey}`, JSON.stringify(record));
+  await env.LICENSES.put(`session:${sessionId}`, licenseKey);
+
+  return jsonResponse({
+    ok: true,
+    key: licenseKey,
+    plan,
+    creditsRemaining: credits,
+    email: record.email || '',
+    alreadyClaimed: false,
+  });
+}
+
+async function handleLicenseStatus(request: Request, env: Env): Promise<Response> {
+  if (request.method === 'OPTIONS') return jsonResponse({ ok: true });
+  const proKey = request.headers.get('X-Pro-Key')?.trim() || '';
+  if (!proKey) {
+    return jsonResponse({ ok: true, valid: false, remaining: 0 });
+  }
+  const resolved = await resolveLicense(env, proKey);
+  return jsonResponse({
+    ok: true,
+    valid: resolved.valid,
+    plan: resolved.plan || null,
+    remaining: resolved.remaining,
+    active: resolved.valid,
   });
 }
 
@@ -98,9 +427,21 @@ async function handleAiCrop(request: Request, env: Env): Promise<Response> {
     return jsonResponse({ error: 'Thumbnail image must be <= 512px (~260KB max).' }, 400);
   }
 
-  // Check optional Pro key bypass vs free 3/day quota
-  const proKey = request.headers.get('X-Pro-Key')?.trim();
-  const isPro = Boolean(env.PRO_API_KEY && proKey && proKey === env.PRO_API_KEY);
+  // Check license key (master PRO_API_KEY or KV-backed paid license)
+  const rawKey = request.headers.get('X-Pro-Key')?.trim() || '';
+  const license = rawKey ? await resolveLicense(env, rawKey) : { kind: 'none' as const, valid: false, remaining: 0 };
+  const isPaid = license.valid;
+
+  if (rawKey && license.kind === 'kv' && license.valid && license.remaining <= 0) {
+    return jsonResponse(
+      {
+        error: 'Your AI credit balance has reached 0. Top up 500 credits for $5 anytime.',
+        quotaExceeded: true,
+        remaining: 0,
+      },
+      402,
+    );
+  }
 
   if (!env.GEMINI_API_KEY) {
     return jsonResponse(
@@ -114,13 +455,13 @@ async function handleAiCrop(request: Request, env: Env): Promise<Response> {
   }
 
   let remaining = FREE_DAILY_LIMIT;
-  if (!isPro) {
+  if (!isPaid) {
     const ip = request.headers.get('CF-Connecting-IP') || 'local';
     const quota = await checkAndIncrementQuota(ip);
     if (!quota.allowed) {
       return jsonResponse(
         {
-          error: 'You have used your 3 free AI prompt crops for today. Upgrade to Pro or grab a credit pack for unlimited bulk prompt cropping.',
+          error: 'You have used your 3 free AI prompt crops for today. Grab a $5 Credit Pack (500 crops) or Pro Monthly for bulk prompt cropping.',
           quotaExceeded: true,
           remaining: 0,
         },
@@ -203,13 +544,24 @@ Rules:
     return jsonResponse({ error: 'Detected crop area was too small; try a broader prompt.', fallback: true }, 422);
   }
 
+  // Deduct 1 credit from KV-backed license on successful Vision response
+  if (license.kind === 'kv' && license.record) {
+    const nextCredits = Math.max(0, license.record.creditsRemaining - 1);
+    license.record.creditsRemaining = nextCredits;
+    await env.LICENSES.put(`license:${license.record.key}`, JSON.stringify(license.record));
+    remaining = nextCredits;
+  } else if (license.kind === 'master') {
+    remaining = 9999;
+  }
+
   return jsonResponse({
     ok: true,
     box_2d: [ymin, xmin, ymax, xmax],
     subject: parsed.subject || 'Subject',
     note: parsed.note || 'Framed according to your prompt.',
-    remaining: isPro ? 9999 : remaining,
-    pro: isPro,
+    remaining,
+    pro: isPaid,
+    plan: license.plan || 'free',
   });
 }
 
@@ -229,8 +581,22 @@ export default {
         ok: true,
         service: 'onlineimagecropper',
         aiConfigured: Boolean(env.GEMINI_API_KEY),
+        stripeConfigured: Boolean(env.STRIPE_SECRET_KEY),
+        managedPaymentsEnabled: env.STRIPE_MANAGED_PAYMENTS !== 'false',
         freeDailyLimit: FREE_DAILY_LIMIT,
       });
+    }
+
+    if (url.pathname === '/api/checkout') {
+      return handleCreateCheckout(request, env);
+    }
+
+    if (url.pathname === '/api/claim-checkout') {
+      return handleClaimCheckout(request, env);
+    }
+
+    if (url.pathname === '/api/license/status') {
+      return handleLicenseStatus(request, env);
     }
 
     if (url.pathname === '/api/ai-crop') {
