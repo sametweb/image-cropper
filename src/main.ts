@@ -719,6 +719,30 @@ class OnlineImageCropperApp {
       if (files.length > 0) void this.handleFilesSelected(files);
     });
 
+    // Global Cmd+V / Ctrl+V clipboard image paste
+    window.addEventListener('paste', (e: ClipboardEvent) => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const pastedFiles: File[] = [];
+      for (const item of items) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) {
+            const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+            const named = f.name && f.name !== 'image.png' ? f : new File([f], `pasted-image.${ext}`, { type: f.type });
+            pastedFiles.push(named);
+          }
+        }
+      }
+      if (pastedFiles.length === 0) return;
+      e.preventDefault();
+      void this.handleFilesSelected(pastedFiles).then(() => {
+        this.aiStatusMsg.textContent =
+          pastedFiles.length > 1
+            ? `Pasted ${pastedFiles.length} images from clipboard.`
+            : 'Pasted image from clipboard · Ready to crop or run Auto-Crop.';
+      });
+    });
+
     this.loadSampleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       void this.loadSampleImages();
