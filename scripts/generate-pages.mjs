@@ -93,8 +93,8 @@ function renderSeoContent(preset) {
   const sectionsHtml = preset.seoSections
     .map(
       (sec) => `
-      <article class="rounded-lg border border-border-dark bg-surface p-5 sm:p-6">
-        <h2 class="text-base sm:text-lg font-bold text-text-main mb-2">${escapeHtml(sec.heading)}</h2>
+      <article class="rounded-2xl border border-border-dark/80 bg-surface/60 p-5 sm:p-6">
+        <h2 class="text-base font-semibold text-text-main mb-2">${escapeHtml(sec.heading)}</h2>
         <p class="text-sm text-text-muted leading-relaxed">${escapeHtml(sec.body)}</p>
       </article>`,
     )
@@ -103,12 +103,12 @@ function renderSeoContent(preset) {
   const faqsHtml = preset.faqs
     .map(
       (faq) => `
-      <details class="rounded-lg border border-border-dark bg-surface p-4 group">
-        <summary class="font-semibold text-sm text-text-main cursor-pointer list-none flex items-center justify-between gap-3">
+      <details class="rounded-xl border border-border-dark/80 bg-surface/60 p-4 group">
+        <summary class="font-medium text-sm text-text-main cursor-pointer list-none flex items-center justify-between gap-3">
           <span>${escapeHtml(faq.question)}</span>
-          <span class="font-mono text-primary text-xs shrink-0">+</span>
+          <span class="text-primary text-sm shrink-0 group-open:rotate-45 transition-transform">+</span>
         </summary>
-        <p class="text-sm text-text-muted leading-relaxed mt-3 pt-3 border-t border-border-dark">${escapeHtml(faq.answer)}</p>
+        <p class="text-sm text-text-muted leading-relaxed mt-3 pt-3 border-t border-border-dark/70">${escapeHtml(faq.answer)}</p>
       </details>`,
     )
     .join('');
@@ -116,7 +116,7 @@ function renderSeoContent(preset) {
   const relatedLinksHtml = PAGE_PRESETS.filter((p) => p.path !== preset.path)
     .map(
       (p) =>
-        `<a href="${p.path}" class="rounded border border-border-dark bg-surface hover:border-primary px-3.5 py-2.5 text-xs font-mono text-text-main hover:text-primary transition-colors flex items-center justify-between gap-2">
+        `<a href="${p.path}" class="rounded-xl border border-border-dark/80 bg-surface/60 hover:border-primary/60 px-4 py-2.5 text-xs font-medium text-text-main hover:text-primary transition-colors flex items-center justify-between gap-2">
           <span>${escapeHtml(p.navLabel)}</span>
           <span class="text-text-muted">→</span>
         </a>`,
@@ -128,13 +128,13 @@ function renderSeoContent(preset) {
       ${sectionsHtml}
     </div>
     <div>
-      <h2 class="text-base sm:text-lg font-bold text-text-main mb-3">Frequently Asked Questions</h2>
+      <h2 class="text-base font-semibold text-text-main mb-3">Frequently Asked Questions</h2>
       <div class="space-y-2.5">
         ${faqsHtml}
       </div>
     </div>
     <div>
-      <h2 class="text-xs font-mono font-bold uppercase tracking-widest text-text-muted mb-3">More Dedicated Cropping Presets</h2>
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">More Presets</h2>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         ${relatedLinksHtml}
       </div>
@@ -179,11 +179,11 @@ function buildPresetHtml(preset) {
   html = html.replace('<!--JSON_LD_PLACEHOLDER-->', renderJsonLd(preset));
   html = html.replace(
     /<h1 id="page-h1"[^>]*>[\s\S]*?<\/h1>/,
-    `<h1 id="page-h1" class="text-xl sm:text-3xl font-bold tracking-tight text-text-main">${escapeHtml(preset.h1)}</h1>`,
+    `<h1 id="page-h1" class="text-xl sm:text-2xl font-bold tracking-tight text-text-main">${escapeHtml(preset.h1)}</h1>`,
   );
   html = html.replace(
     /<p id="page-subtitle"[^>]*>[\s\S]*?<\/p>/,
-    `<p id="page-subtitle" class="text-xs sm:text-sm text-text-muted mt-1 max-w-2xl">${escapeHtml(preset.subtitle)}</p>`,
+    `<p id="page-subtitle" class="text-sm text-text-muted mt-0.5">${escapeHtml(preset.subtitle)}</p>`,
   );
 
   // Inject preset prompt chips statically for SSR/SEO
@@ -191,7 +191,7 @@ function buildPresetHtml(preset) {
     const chipsMarkup = preset.promptChips
       .map(
         (chip) =>
-          `<button type="button" data-prompt-chip="${escapeHtml(chip)}" class="px-2.5 py-1 rounded text-[11px] font-mono bg-background-dark border border-border-dark text-text-muted hover:border-primary hover:text-primary transition-colors cursor-pointer">${escapeHtml(chip)}</button>`,
+          `<button type="button" data-prompt-chip="${escapeHtml(chip)}" class="px-3 py-1 rounded-full text-xs font-medium bg-surface border border-border-dark text-text-muted hover:border-primary/60 hover:text-text-main transition-colors cursor-pointer">${escapeHtml(chip)}</button>`,
       )
       .join('');
     html = html.replace(

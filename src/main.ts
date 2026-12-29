@@ -616,14 +616,20 @@ class OnlineImageCropperApp {
     if (p.exportHeight) this.outHeightInput.value = String(p.exportHeight);
     if (p.defaultPrompt) this.aiPromptInput.value = p.defaultPrompt;
 
-    // Populate preset-specific prompt chips if not already matching
+    // Populate preset-specific prompt chips
     if (p.promptChips.length > 0) {
       this.promptChipsContainer.innerHTML = p.promptChips
         .map(
           (chip) =>
-            `<button type="button" data-prompt-chip="${escapeHtml(chip)}" class="px-2.5 py-1 rounded text-[11px] font-mono bg-background-dark border border-border-dark text-text-muted hover:border-primary hover:text-primary transition-colors cursor-pointer">${escapeHtml(chip)}</button>`,
+            `<button type="button" data-prompt-chip="${escapeHtml(chip)}" class="px-3 py-1 rounded-full text-xs font-medium bg-surface border border-border-dark text-text-muted hover:border-primary/60 hover:text-text-main transition-colors cursor-pointer">${escapeHtml(chip)}</button>`,
         )
         .join('');
+    }
+
+    // Auto-expand Advanced controls on dedicated safe-zone / KB / resize preset pages
+    const advEl = document.getElementById('advanced-controls') as HTMLDetailsElement | null;
+    if (advEl && (p.defaultMaxKb || (p.defaultOverlay && p.defaultOverlay !== 'thirds') || p.exportWidth)) {
+      advEl.open = true;
     }
 
     if (p.defaultRatio !== 'free' && Array.from(this.bulkRatioSelect.options).some((o) => o.value === p.defaultRatio)) {
@@ -721,7 +727,7 @@ class OnlineImageCropperApp {
       if (this.editingBulkItemId) {
         this.saveCurrentSingleToBulkItem();
         this.editingBulkItemId = null;
-        this.backToUploadBtn.textContent = '← New Image';
+        this.backToUploadBtn.textContent = '← New';
         this.showView('bulk');
         this.renderBulkGrid();
       } else {
@@ -838,7 +844,7 @@ class OnlineImageCropperApp {
     this.resetBtn.addEventListener('click', () => {
       this.sourceImg = null;
       this.editingBulkItemId = null;
-      this.backToUploadBtn.textContent = '← New Image';
+      this.backToUploadBtn.textContent = '← New';
       this.showView('upload');
     });
 
@@ -892,8 +898,8 @@ class OnlineImageCropperApp {
     for (const tab of this.modeTabs) {
       const active = tab.dataset.modeTab === this.mode;
       tab.className = active
-        ? 'px-3 py-1.5 rounded text-xs font-mono transition-colors bg-primary/15 text-primary border border-primary/40 cursor-pointer'
-        : 'px-3 py-1.5 rounded text-xs font-mono transition-colors text-text-muted hover:text-text-main border border-transparent cursor-pointer';
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors bg-primary/15 text-primary cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-text-muted hover:text-text-main cursor-pointer';
     }
   }
 
@@ -905,8 +911,8 @@ class OnlineImageCropperApp {
     for (const btn of this.ratioButtons) {
       const active = btn.dataset.ratio === this.activeRatioKey;
       btn.className = active
-        ? 'h-8 rounded bg-primary/15 border border-primary text-[11px] font-mono text-primary cursor-pointer'
-        : 'h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer';
+        ? 'h-8 rounded-lg bg-primary/15 border border-primary text-xs font-medium text-primary cursor-pointer'
+        : 'h-8 rounded-lg bg-background-dark border border-border-dark text-xs font-medium text-text-muted hover:border-primary/60 hover:text-text-main cursor-pointer';
     }
   }
 
@@ -1275,8 +1281,8 @@ class OnlineImageCropperApp {
     if (!this.sourceImg) return;
 
     this.aiCropRunBtn.disabled = true;
-    this.aiCropRunBtn.textContent = 'ANALYZING...';
-    this.aiStatusMsg.textContent = 'Downscaling 512px preview locally & computing smart crop box...';
+    this.aiCropRunBtn.textContent = 'Framing...';
+    this.aiStatusMsg.textContent = 'Finding best crop...';
 
     try {
       const result = await requestAiCrop(
@@ -1304,14 +1310,14 @@ class OnlineImageCropperApp {
       this.aiStatusMsg.textContent = `✦ ${engineTag}: ${result.note} (${this.crop.width}×${this.crop.height}px)`;
     } finally {
       this.aiCropRunBtn.disabled = false;
-      this.aiCropRunBtn.textContent = 'AI AUTO-CROP';
+      this.aiCropRunBtn.textContent = 'Auto-Crop';
     }
   }
 
   private async renderSingleExport(): Promise<void> {
     if (!this.sourceImg) return;
     this.renderBtn.disabled = true;
-    this.renderBtn.textContent = 'RENDERING...';
+    this.renderBtn.textContent = 'Rendering...';
 
     try {
       const outW = Number(this.outWidthInput.value) || null;
@@ -1339,7 +1345,7 @@ class OnlineImageCropperApp {
       this.showView('export');
     } finally {
       this.renderBtn.disabled = false;
-      this.renderBtn.textContent = 'RENDER & PREVIEW CROP →';
+      this.renderBtn.textContent = 'Crop & Preview →';
     }
   }
 

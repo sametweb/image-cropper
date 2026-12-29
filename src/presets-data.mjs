@@ -10,9 +10,8 @@ export const PAGE_PRESETS = [
     title: 'Online Image Cropper — Free Local & AI Prompt Cropper',
     metaDescription:
       'Crop images locally in your browser with zero uploads, or use AI Auto-Crop by Prompt, Unlimited Bulk ZIP Cropping, Circle PNG, Exact KB compression, and Multi-Aspect Export.',
-    h1: 'Precision Local & AI Prompt Image Cropper',
-    subtitle:
-      '100% private client-side pixel slicing for JPG, PNG & WebP — upgraded with AI Auto-Crop by Prompt, Bulk 50-Image ZIP export, and live platform safe-zone overlays.',
+    h1: 'Online Image Cropper',
+    subtitle: 'Private in-browser cropping with AI framing and bulk ZIP export.',
     defaultMode: 'single',
     defaultRatio: 'free',
     defaultFormat: 'png',
@@ -58,9 +57,8 @@ export const PAGE_PRESETS = [
     title: 'Bulk AI Image Cropper — Crop 50 Photos by Prompt to ZIP',
     metaDescription:
       'Drop up to 50 product photos or social assets, enter a prompt like "crop tightly around the sneaker 4:5", review bounding boxes in a grid, and download a local ZIP.',
-    h1: 'Bulk AI & Batch Image Cropper (Up to 50 Photos → ZIP)',
-    subtitle:
-      'Drop an entire product folder, apply one uniform ratio or natural-language AI prompt, inspect every crop in a live grid, and export a single clean ZIP archive locally.',
+    h1: 'Bulk AI Image Cropper',
+    subtitle: 'Drop up to 50 photos, crop by ratio or AI prompt, and download one ZIP.',
     defaultMode: 'bulk',
     defaultRatio: '4:5',
     defaultFormat: 'webp',
@@ -102,9 +100,8 @@ export const PAGE_PRESETS = [
     title: 'Crop Image for Instagram (4:5 Feed, 1:1 & 9:16 Reels)',
     metaDescription:
       'Free Instagram image cropper with 4:5 portrait (1080×1350), 1:1 square, 9:16 Reels safe-zone overlay, and Multi-Aspect Export Kit. 100% private local processing.',
-    h1: 'Instagram Image Cropper — 4:5 Feed, 1:1 & 9:16 Reels',
-    subtitle:
-      'Pre-configured for Instagram’s highest-engagement 4:5 portrait format (1080×1350), plus a live Reels UI safe-zone overlay and 1-click Multi-Size Social Kit export.',
+    h1: 'Instagram Image Cropper',
+    subtitle: 'Pre-set for 4:5 Feed (1080×1350), 1:1 Square, and 9:16 Reels.',
     defaultMode: 'single',
     defaultRatio: '4:5',
     defaultFormat: 'jpeg',
@@ -143,9 +140,8 @@ export const PAGE_PRESETS = [
     title: 'Shopify & Amazon Product Image Cropper (2048×2048 WebP)',
     metaDescription:
       'Batch crop Shopify, Etsy & Amazon product photos to uniform 2048×2048 square or 4:5 WebP under 300KB. AI tight product framing + local ZIP export.',
-    h1: 'Shopify, Etsy & Amazon Product Image Cropper',
-    subtitle:
-      'Standardize inconsistent supplier photos into uniform 1:1 (2048×2048) or 4:5 WebP store listings under 300KB—with AI product framing and unlimited local ZIP export.',
+    h1: 'Shopify Product Image Cropper',
+    subtitle: 'Batch crop store photos to uniform 2048×2048 WebP under 300 KB.',
     defaultMode: 'bulk',
     defaultRatio: '1:1',
     defaultFormat: 'webp',
@@ -180,9 +176,8 @@ export const PAGE_PRESETS = [
     title: 'Circle Crop Image Online — Free Transparent PNG Avatar',
     metaDescription:
       'Crop any photo into a crisp circular transparent PNG avatar in 1 click. AI face centering, exact pixel sizing, zero watermarks, 100% local processing.',
-    h1: 'Circle Crop Image — Transparent PNG Avatar Maker',
-    subtitle:
-      'Create razor-sharp circular profile pictures, team headshots, and round badges with true alpha transparency—100% locally in your browser.',
+    h1: 'Circle Image Cropper',
+    subtitle: 'Create crisp circular profile pictures with true transparent PNG corners.',
     defaultMode: 'single',
     defaultRatio: '1:1',
     defaultFormat: 'png',
@@ -217,9 +212,8 @@ export const PAGE_PRESETS = [
     title: 'YouTube Thumbnail Cropper (1280×720 + Timestamp Safe Zone)',
     metaDescription:
       'Crop images to exact 1280×720 YouTube thumbnails under 2MB with a live bottom-right timestamp safe-zone overlay and AI "leave space for text" framing.',
-    h1: 'YouTube Thumbnail Cropper — 1280×720 Safe-Zone Studio',
-    subtitle:
-      'Exact 16:9 (1280×720) export with a live bottom-right duration badge safe-zone overlay and 1-click AI framing to leave clean space for bold thumbnail titles.',
+    h1: 'YouTube Thumbnail Cropper',
+    subtitle: 'Exact 1280×720 export with a live bottom-right timestamp guide.',
     defaultMode: 'single',
     defaultRatio: '16:9',
     defaultFormat: 'jpeg',
@@ -254,9 +248,8 @@ export const PAGE_PRESETS = [
     title: 'LinkedIn Banner Cropper (1584×396 + Profile Overlap Guide)',
     metaDescription:
       'Crop your LinkedIn background banner to 1584×396 px with a live bottom-left profile avatar overlap safe-zone overlay so your text is never hidden on desktop or mobile.',
-    h1: 'LinkedIn Banner Cropper — 1584×396 Safe-Zone Guide',
-    subtitle:
-      'Preview the exact bottom-left profile photo overlap zone before exporting your 1584×396 LinkedIn cover image.',
+    h1: 'LinkedIn Banner Cropper',
+    subtitle: 'Exact 1584×396 cover crop with live profile photo overlap guide.',
     defaultMode: 'single',
     defaultRatio: '4:1',
     defaultFormat: 'png',
@@ -288,9 +281,8 @@ export const PAGE_PRESETS = [
     title: 'Free Local Passport & Visa Photo Cropper (600×600 ≤240KB)',
     metaDescription:
       'Free privacy-first passport & visa photo cropper (US 2×2" 600×600 ≤240KB, UK, Schengen) with live head/eye alignment guides and printable 4×6" sheet. Zero upload, no paywall.',
-    h1: 'Free Local Passport & Visa Photo Cropper (No Paywall)',
-    subtitle:
-      'Never upload your ID photo to sketchy paywalled sites. Align head & eyes with our live passport template, auto-compress under 240KB, or export a printable 4×6" sheet locally.',
+    h1: 'Passport Photo Cropper',
+    subtitle: 'Free local 600×600 (≤240 KB) passport crop & printable 4×6" sheet.',
     defaultMode: 'single',
     defaultRatio: '1:1',
     defaultFormat: 'jpeg',
@@ -328,9 +320,8 @@ export const PAGE_PRESETS = [
     title: 'Crop & Compress Image to Exact KB Size (50KB, 100KB, 200KB)',
     metaDescription:
       'Crop and automatically compress any JPG or WebP image under an exact KB target (50KB, 100KB, 200KB, 240KB, 500KB) locally in your browser with zero quality guesswork.',
-    h1: 'Crop & Compress Image to Exact File Size (KB)',
-    subtitle:
-      'Dial in your exact crop and set a hard KB ceiling (50KB, 100KB, 200KB, 240KB, or custom). Our local binary-search encoder hits your target file size automatically.',
+    h1: 'Crop Image to Exact KB',
+    subtitle: 'Hit 50 KB, 100 KB, or 200 KB limits automatically in your browser.',
     defaultMode: 'single',
     defaultRatio: 'free',
     defaultFormat: 'jpeg',
