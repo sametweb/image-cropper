@@ -3,181 +3,569 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Studio Cropper</title>
-    <meta name="description" id="meta-desc" content="A professional-grade local image cropping tool with a technical studio aesthetic. Zero-friction, total privacy." />
-    <meta name="keywords" content="image cropper, photo crop, online cropper, local image processing, privacy-first cropper, studio cropper" />
-    
-    <!-- Open Graph / Facebook -->
+    <title>Online Image Cropper — Free Local &amp; AI Prompt Cropper</title>
+    <meta
+      name="description"
+      id="meta-desc"
+      content="Crop images locally in your browser with zero uploads, or use AI Auto-Crop by Prompt, Unlimited Bulk ZIP Cropping, Circle PNG, Exact KB compression, and Multi-Aspect Export."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://onlineimagecropper.com/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Online Image Cropper LLMs.txt" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" id="og-title" content="Studio Cropper" />
-    <meta property="og:description" id="og-desc" content="A professional-grade local image cropping tool with a technical studio aesthetic. Zero-friction, total privacy." />
-    <meta property="og:image" content="https://picsum.photos/seed/cropper/1200/630" />
+    <meta property="og:site_name" content="Online Image Cropper" />
+    <meta property="og:url" content="https://onlineimagecropper.com/" />
+    <meta property="og:title" content="Online Image Cropper — Free Local &amp; AI Prompt Cropper" />
+    <meta
+      property="og:description"
+      content="100% private browser pixel slicing + AI Auto-Crop by Prompt, Bulk 50-Photo ZIP export, Circle PNG, Exact KB compression & live platform safe-zone overlays."
+    />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" id="twitter-title" content="Studio Cropper" />
-    <meta property="twitter:description" id="twitter-desc" content="A professional-grade local image cropping tool with a technical studio aesthetic. Zero-friction, total privacy." />
-    <meta property="twitter:image" content="https://picsum.photos/seed/cropper/1200/630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Online Image Cropper — Free Local &amp; AI Prompt Cropper" />
+    <meta
+      name="twitter:description"
+      content="Crop images locally or by AI prompt. Bulk 50-image ZIP, Circle PNG, Exact KB compression & live safe-zone overlays."
+    />
 
-    <link rel="canonical" href="https://ais-dev-7hg54lvz276pkvr5fhsdpj-519341779042.us-east1.run.app" />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <!--JSON_LD_PLACEHOLDER-->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body class="bg-background-dark text-text-main font-sans min-h-screen flex flex-col overflow-hidden">
-    <div id="app" class="h-screen flex flex-col overflow-hidden">
-      <!-- Header -->
-      <header class="flex items-center justify-between border-b border-border-dark px-6 py-3 bg-surface z-10 shrink-0">
-        <div class="flex items-center gap-4">
-          <button id="back-btn" class="hidden p-2 rounded hover:bg-border-dark transition-colors text-primary">
-            <span class="material-symbols-outlined">arrow_back</span>
+  <body class="bg-background-dark text-text-main font-sans min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-40 border-b border-border-dark bg-surface/95 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded bg-primary/10 border border-primary/40 flex items-center justify-center text-primary font-mono font-bold text-sm">
+            ⊞
+          </div>
+          <div class="leading-tight">
+            <div class="font-bold text-sm sm:text-base tracking-tight text-text-main">Online Image Cropper</div>
+            <div class="text-[10px] font-mono text-text-muted tracking-wider uppercase">LOCAL CANVAS + AI PROMPT</div>
+          </div>
+        </a>
+
+        <!-- Desktop Preset Nav -->
+        <nav aria-label="Preset tools" class="hidden lg:flex items-center gap-1 text-xs font-mono">
+          <a href="/bulk-ai-image-cropper/" class="px-2.5 py-1.5 rounded text-text-muted hover:text-primary hover:bg-surface-hover transition-colors">Bulk AI</a>
+          <a href="/crop-image-for-instagram/" class="px-2.5 py-1.5 rounded text-text-muted hover:text-primary hover:bg-surface-hover transition-colors">Instagram</a>
+          <a href="/shopify-product-image-cropper/" class="px-2.5 py-1.5 rounded text-text-muted hover:text-primary hover:bg-surface-hover transition-colors">Shopify</a>
+          <a href="/circle-crop-image/" class="px-2.5 py-1.5 rounded text-text-muted hover:text-primary hover:bg-surface-hover transition-colors">Circle PNG</a>
+          <a href="/youtube-thumbnail-cropper/" class="px-2.5 py-1.5 rounded text-text-muted hover:text-primary hover:bg-surface-hover transition-colors">YouTube</a>
+          <a href="/passport-photo-cropper/" class="px-2.5 py-1.5 rounded text-text-muted hover:text-primary hover:bg-surface-hover transition-colors">Passport</a>
+          <a href="/crop-to-kb/" class="px-2.5 py-1.5 rounded text-text-muted hover:text-primary hover:bg-surface-hover transition-colors">Crop to KB</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="open-pro-btn"
+            type="button"
+            class="px-3 py-1.5 rounded text-xs font-mono border border-primary/50 bg-primary/10 text-primary hover:bg-primary/20 transition-colors whitespace-nowrap"
+          >
+            <span id="ai-credits-badge">3 Free AI Crops</span> · Pro
           </button>
-          <div class="flex items-center gap-3">
-            <div class="text-primary">
-              <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">crop</span>
-            </div>
-            <h1 id="app-name" class="text-lg font-bold tracking-tight">Studio Cropper</h1>
+          <button
+            id="mobile-nav-btn"
+            type="button"
+            aria-label="Toggle tools menu"
+            aria-expanded="false"
+            class="lg:hidden p-2 rounded border border-border-dark text-text-main hover:border-primary"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-border-dark bg-surface px-4 py-3">
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+          <a href="/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">Studio Home</a>
+          <a href="/bulk-ai-image-cropper/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">Bulk AI Crop</a>
+          <a href="/crop-image-for-instagram/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">Instagram 4:5</a>
+          <a href="/shopify-product-image-cropper/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">Shopify 2048px</a>
+          <a href="/circle-crop-image/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">Circle PNG</a>
+          <a href="/youtube-thumbnail-cropper/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">YouTube 1280×720</a>
+          <a href="/linkedin-banner-cropper/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">LinkedIn Banner</a>
+          <a href="/passport-photo-cropper/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">Passport 600×600</a>
+          <a href="/crop-to-kb/" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-text-main">Crop to Exact KB</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+      <!-- Compact Hero Header + Mode Tabs -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
+        <div>
+          <h1 id="page-h1" class="text-xl sm:text-3xl font-bold tracking-tight text-text-main">
+            Precision Local &amp; AI Prompt Image Cropper
+          </h1>
+          <p id="page-subtitle" class="text-xs sm:text-sm text-text-muted mt-1 max-w-2xl">
+            100% private client-side pixel slicing for JPG, PNG &amp; WebP — upgraded with AI Auto-Crop by Prompt, Bulk 50-Image ZIP export, and live platform safe-zone overlays.
+          </p>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="inline-flex rounded border border-border-dark bg-surface p-1 self-start shrink-0" role="tablist">
+          <button
+            type="button"
+            data-mode-tab="single"
+            class="px-3 py-1.5 rounded text-xs font-mono transition-colors bg-primary/15 text-primary border border-primary/40"
+          >
+            Single Studio
+          </button>
+          <button
+            type="button"
+            data-mode-tab="bulk"
+            class="px-3 py-1.5 rounded text-xs font-mono transition-colors text-text-muted hover:text-text-main border border-transparent"
+          >
+            Bulk (50 → ZIP)
+          </button>
+          <button
+            type="button"
+            data-mode-tab="multi"
+            class="px-3 py-1.5 rounded text-xs font-mono transition-colors text-text-muted hover:text-text-main border border-transparent"
+          >
+            Multi-Size Kit
+          </button>
+        </div>
+      </div>
+
+      <!-- Smart AI Auto-Crop by Prompt Bar (Visible immediately for instant value!) -->
+      <section class="rounded-lg border border-primary/35 bg-surface p-3.5 sm:p-4 mb-5" aria-label="AI Auto-Crop by Prompt">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-primary font-mono text-xs pointer-events-none">✦ AI</span>
+            <input
+              id="ai-prompt-input"
+              type="text"
+              maxlength="240"
+              placeholder='Type what to crop, e.g. "Tight crop around the sneaker on a 4:5 ratio" or "Leave space on left for text"...'
+              class="w-full h-10 bg-background-dark border border-border-dark rounded pl-14 pr-3 text-sm text-text-main placeholder-text-muted focus:outline-none focus:border-primary"
+            />
+          </div>
+          <button
+            id="ai-crop-run-btn"
+            type="button"
+            class="h-10 px-5 rounded bg-primary hover:bg-primary/90 text-background-dark font-bold text-xs font-mono tracking-wider transition-all shrink-0 cursor-pointer"
+          >
+            AI AUTO-CROP
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+          <div id="prompt-chips" class="flex flex-wrap gap-1.5">
+            <button type="button" data-prompt-chip="Center the person" class="px-2.5 py-1 rounded text-[11px] font-mono bg-background-dark border border-border-dark text-text-muted hover:border-primary hover:text-primary transition-colors cursor-pointer">Center the person</button>
+            <button type="button" data-prompt-chip="Tight crop around the product" class="px-2.5 py-1 rounded text-[11px] font-mono bg-background-dark border border-border-dark text-text-muted hover:border-primary hover:text-primary transition-colors cursor-pointer">Tight crop around the product</button>
+            <button type="button" data-prompt-chip="Leave space on left for text" class="px-2.5 py-1 rounded text-[11px] font-mono bg-background-dark border border-border-dark text-text-muted hover:border-primary hover:text-primary transition-colors cursor-pointer">Leave space on left for text</button>
+            <button type="button" data-prompt-chip="Focus on face &amp; shoulders" class="px-2.5 py-1 rounded text-[11px] font-mono bg-background-dark border border-border-dark text-text-muted hover:border-primary hover:text-primary transition-colors cursor-pointer">Focus on face &amp; shoulders</button>
+          </div>
+          <div id="ai-status-msg" class="text-[11px] font-mono text-text-muted">
+            512px preview only · Full-res stays 100% local
           </div>
         </div>
-        <div id="status-text" class="text-[10px] font-mono text-text-muted tracking-widest uppercase">
-          LOCAL PROCESSING ONLY
-        </div>
-      </header>
+      </section>
 
-      <main class="flex-1 flex overflow-hidden relative">
-        <!-- Upload View -->
-        <section id="upload-view" class="flex-1 p-8 flex flex-col items-center justify-center relative">
-          <div id="dropzone" class="w-full h-full max-w-5xl max-h-[800px] flex flex-col items-center justify-center gap-6 rounded border-2 border-dashed border-text-muted bg-surface hover:border-primary hover:bg-surface-hover transition-all duration-200 cursor-pointer group">
-            <div class="text-primary group-hover:scale-105 transition-transform duration-200">
-              <span class="material-symbols-outlined text-6xl">cloud_upload</span>
-            </div>
-            <div class="flex flex-col items-center gap-2 text-center">
-              <h2 id="hero-title" class="text-2xl font-bold tracking-tight">Drag and drop your image here</h2>
-              <p id="hero-desc" class="text-text-muted text-sm max-w-[300px]">
-                Zero-friction local file processing. Total privacy. Supports JPG, PNG, WEBP.
-              </p>
-            </div>
-            <button class="mt-4 w-[180px] h-10 border border-primary text-primary text-sm font-semibold rounded-sm hover:bg-primary/10 transition-colors">
-              Select File
+      <!-- UPLOAD VIEW (Single & Multi-Size) -->
+      <section id="upload-view" class="mb-10">
+        <div
+          id="dropzone"
+          class="w-full min-h-[320px] sm:min-h-[380px] rounded-lg border-2 border-dashed border-border-dark hover:border-primary bg-surface hover:bg-surface-hover transition-all flex flex-col items-center justify-center p-8 text-center cursor-pointer"
+        >
+          <div class="w-14 h-14 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-2xl mb-4">
+            ↑
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-text-main mb-1.5">
+            Drop your image(s) here or click to browse
+          </h2>
+          <p class="text-xs sm:text-sm text-text-muted max-w-md mb-5">
+            Supports JPG, PNG, WebP, AVIF &amp; GIF first-frame. Drop 1 photo for Studio/Multi-Size Kit, or select up to 50 photos to open Bulk ZIP Mode automatically.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button
+              id="select-file-btn"
+              type="button"
+              class="px-5 py-2.5 rounded bg-primary text-background-dark font-bold text-xs font-mono tracking-wider hover:bg-primary/90 transition-colors cursor-pointer"
+            >
+              SELECT IMAGE(S)
             </button>
-            <input type="file" id="file-input" accept="image/*" class="hidden" />
+            <button
+              id="load-sample-btn"
+              type="button"
+              class="px-4 py-2.5 rounded border border-border-dark bg-background-dark text-xs font-mono text-text-main hover:border-primary hover:text-primary transition-colors cursor-pointer"
+            >
+              TRY SAMPLE PHOTO
+            </button>
           </div>
-        </section>
+          <input type="file" id="file-input" accept="image/*" multiple class="hidden" />
+        </div>
+      </section>
 
-        <!-- Crop View -->
-        <section id="crop-view" class="hidden flex-1 flex overflow-hidden">
-          <div class="flex-1 relative bg-black/60 overflow-hidden flex items-center justify-center">
-            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, #00F0FF 1px, transparent 0); background-size: 32px 32px;"></div>
-            <div id="canvas-container" class="relative inline-block shadow-2xl">
-              <img id="source-image" class="max-w-full max-h-[70vh] object-contain select-none pointer-events-none" />
-              <div id="crop-overlay" class="absolute border border-primary crop-mask pointer-events-auto cursor-move touch-none select-none">
-                <div class="absolute inset-0 flex flex-col justify-evenly pointer-events-none">
-                  <div class="w-full h-px bg-white/20"></div>
-                  <div class="w-full h-px bg-white/20"></div>
-                </div>
-                <div class="absolute inset-0 flex justify-evenly pointer-events-none">
-                  <div class="w-px h-full bg-white/20"></div>
-                  <div class="w-px h-full bg-white/20"></div>
-                </div>
-                <div class="absolute -top-1 -left-1 w-2 h-2 bg-primary cursor-nwse-resize handle hover:scale-150 transition-transform" data-handle="tl"></div>
-                <div class="absolute -top-1 -right-1 w-2 h-2 bg-primary cursor-nesw-resize handle hover:scale-150 transition-transform" data-handle="tr"></div>
-                <div class="absolute -bottom-1 -left-1 w-2 h-2 bg-primary cursor-nesw-resize handle hover:scale-150 transition-transform" data-handle="bl"></div>
-                <div class="absolute -bottom-1 -right-1 w-2 h-2 bg-primary cursor-nwse-resize handle hover:scale-150 transition-transform" data-handle="br"></div>
-              </div>
-            </div>
-          </div>
-          <aside class="w-[340px] border-l border-border-dark bg-surface flex flex-col shrink-0">
-            <div class="p-6 border-b border-border-dark">
-              <h3 class="text-xs font-bold tracking-widest text-text-muted mb-5 uppercase flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">straighten</span>
-                Dimensions
-              </h3>
-              <div class="flex items-end gap-3 mb-6">
-                <div class="flex-1">
-                  <label class="block text-[10px] text-text-muted mb-1.5 font-medium uppercase">Width</label>
-                  <div class="relative">
-                    <input type="number" id="width-input" class="w-full h-10 bg-black/40 border border-border-dark rounded-sm text-text-main font-mono text-sm px-3 focus:outline-none focus:border-primary" />
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-text-muted font-mono pointer-events-none">PX</span>
-                  </div>
-                </div>
-                <button id="lock-btn" class="h-10 w-10 flex items-center justify-center rounded-sm transition-colors border bg-primary/10 border-primary text-primary">
-                  <span class="material-symbols-outlined text-sm">link</span>
+      <!-- SINGLE CROP & MULTI-SIZE STUDIO VIEW -->
+      <section id="crop-view" class="hidden mb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
+          <!-- Left: Interactive Canvas Stage -->
+          <div class="rounded-lg border border-border-dark bg-surface overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-border-dark flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <div class="flex items-center gap-2">
+                <button id="back-to-upload-btn" type="button" class="px-2.5 py-1 rounded border border-border-dark text-text-muted hover:text-primary hover:border-primary cursor-pointer">
+                  ← New Image
                 </button>
-                <div class="flex-1">
-                  <label class="block text-[10px] text-text-muted mb-1.5 font-medium uppercase">Height</label>
-                  <div class="relative">
-                    <input type="number" id="height-input" class="w-full h-10 bg-black/40 border border-border-dark rounded-sm text-text-main font-mono text-sm px-3 focus:outline-none focus:border-primary" />
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-text-muted font-mono pointer-events-none">PX</span>
-                  </div>
+                <span id="source-meta" class="text-text-muted truncate max-w-[200px] sm:max-w-xs"></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="rotate-btn" type="button" title="Rotate 90°" class="px-2 py-1 rounded border border-border-dark text-text-muted hover:text-primary hover:border-primary cursor-pointer">↻ 90°</button>
+                <button id="flip-h-btn" type="button" title="Flip Horizontal" class="px-2 py-1 rounded border border-border-dark text-text-muted hover:text-primary hover:border-primary cursor-pointer">⇄ Flip</button>
+                <button id="reset-box-btn" type="button" title="Reset crop box" class="px-2 py-1 rounded border border-border-dark text-text-muted hover:text-primary hover:border-primary cursor-pointer">Reset</button>
+              </div>
+            </div>
+
+            <div class="relative min-h-[340px] sm:min-h-[480px] bg-black/70 studio-grid-bg flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+              <div id="canvas-container" class="relative inline-block shadow-2xl select-none">
+                <img
+                  id="source-image"
+                  alt="Image to crop"
+                  class="max-w-full max-h-[62vh] object-contain select-none pointer-events-none block"
+                />
+                <div
+                  id="crop-overlay"
+                  class="absolute border-2 border-primary crop-mask pointer-events-auto cursor-move touch-none select-none"
+                >
+                  <!-- Dynamic Safe-Zone Overlay Container -->
+                  <div id="safe-zone-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                  <!-- Resize Handles -->
+                  <div class="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 bg-primary rounded-xs cursor-nwse-resize handle" data-handle="tl"></div>
+                  <div class="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-primary rounded-xs cursor-nesw-resize handle" data-handle="tr"></div>
+                  <div class="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 bg-primary rounded-xs cursor-nesw-resize handle" data-handle="bl"></div>
+                  <div class="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-primary rounded-xs cursor-nwse-resize handle" data-handle="br"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Multi-Size Live Preview Strip (visible in Multi-Size Kit mode) -->
+            <div id="multi-size-panel" class="hidden p-4 border-t border-border-dark bg-background-dark/60">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <div class="text-xs font-mono font-bold text-primary">MULTI-ASPECT EXPORT KIT (4 SIZES FROM 1 FOCAL CROP)</div>
+                  <div class="text-[11px] text-text-muted">Centered around your current AI or manual crop box: 1:1 Square (1080×1080), 4:5 Feed (1080×1350), 9:16 Reels (1080×1920), 16:9 YouTube/OG (1280×720).</div>
+                </div>
+                <button id="export-multi-zip-btn" type="button" class="px-4 py-2 rounded bg-accent-green text-background-dark font-bold text-xs font-mono hover:brightness-110 cursor-pointer">
+                  DOWNLOAD 4-SIZE ZIP ↓
+                </button>
+              </div>
+              <div id="multi-size-previews" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- Right: Precision Studio Controls -->
+          <aside class="rounded-lg border border-border-dark bg-surface p-4 sm:p-5 space-y-5">
+            <!-- Dimensions -->
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h2 class="text-[11px] font-mono font-bold tracking-widest text-text-muted uppercase">Dimensions (PX)</h2>
+                <button id="lock-btn" type="button" class="text-[11px] font-mono px-2 py-0.5 rounded border border-border-dark text-text-muted hover:border-primary cursor-pointer">
+                  Unlocked
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="width-input" class="block text-[10px] font-mono text-text-muted mb-1">CROP WIDTH</label>
+                  <input type="number" id="width-input" min="20" class="w-full h-9 bg-background-dark border border-border-dark rounded px-2.5 font-mono text-sm text-text-main focus:outline-none focus:border-primary" />
+                </div>
+                <div>
+                  <label for="height-input" class="block text-[10px] font-mono text-text-muted mb-1">CROP HEIGHT</label>
+                  <input type="number" id="height-input" min="20" class="w-full h-9 bg-background-dark border border-border-dark rounded px-2.5 font-mono text-sm text-text-main focus:outline-none focus:border-primary" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Aspect Presets -->
+            <div>
+              <h2 class="text-[11px] font-mono font-bold tracking-widest text-text-muted uppercase mb-2">Aspect Ratio</h2>
+              <div id="presets-grid" class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-ratio="free" class="h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer">Free</button>
+                <button type="button" data-ratio="1:1" class="h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer">1:1</button>
+                <button type="button" data-ratio="4:5" class="h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer">4:5</button>
+                <button type="button" data-ratio="16:9" class="h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer">16:9</button>
+                <button type="button" data-ratio="9:16" class="h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer">9:16</button>
+                <button type="button" data-ratio="4:3" class="h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer">4:3</button>
+                <button type="button" data-ratio="3:2" class="h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer">3:2</button>
+                <button type="button" data-ratio="4:1" class="h-8 rounded bg-background-dark border border-border-dark text-[11px] font-mono text-text-muted hover:border-primary hover:text-primary cursor-pointer">4:1</button>
+              </div>
+            </div>
+
+            <!-- Safe-Zone Overlay & Circle Mask -->
+            <div class="grid grid-cols-1 gap-3 pt-3 border-t border-border-dark">
+              <div>
+                <label for="overlay-select" class="block text-[10px] font-mono text-text-muted uppercase mb-1">Live Safe-Zone Overlay</label>
+                <select id="overlay-select" class="w-full h-9 bg-background-dark border border-border-dark rounded px-2.5 text-xs font-mono text-text-main focus:outline-none focus:border-primary">
+                  <option value="thirds">Rule of Thirds Grid</option>
+                  <option value="youtube">YouTube Thumbnail (Timestamp Zone)</option>
+                  <option value="linkedin">LinkedIn Banner (Avatar Overlap)</option>
+                  <option value="reels">Instagram Reels / TikTok UI Zone</option>
+                  <option value="passport">Passport / Visa Head &amp; Eye Guide</option>
+                  <option value="none">No Overlay</option>
+                </select>
+              </div>
+
+              <label class="flex items-center justify-between gap-2 text-xs font-mono text-text-main cursor-pointer bg-background-dark border border-border-dark rounded px-3 py-2">
+                <span>Circle Mask (Transparent PNG)</span>
+                <input id="circle-mask-toggle" type="checkbox" class="accent-primary w-4 h-4 cursor-pointer" />
+              </label>
+            </div>
+
+            <!-- Export Settings (Format, Exact Size, Target KB) -->
+            <div class="space-y-3 pt-3 border-t border-border-dark">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="format-select" class="block text-[10px] font-mono text-text-muted uppercase mb-1">Format</label>
+                  <select id="format-select" class="w-full h-9 bg-background-dark border border-border-dark rounded px-2.5 text-xs font-mono text-text-main">
+                    <option value="png">PNG (Lossless)</option>
+                    <option value="webp">WebP (Smallest)</option>
+                    <option value="jpeg">JPEG (Universal)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="max-kb-input" class="block text-[10px] font-mono text-text-muted uppercase mb-1">Max KB (Optional)</label>
+                  <input id="max-kb-input" type="number" min="10" max="10000" placeholder="e.g. 200" class="w-full h-9 bg-background-dark border border-border-dark rounded px-2.5 font-mono text-xs text-text-main focus:outline-none focus:border-primary" />
                 </div>
               </div>
 
-              <h3 class="text-xs font-bold tracking-widest text-text-muted mb-4 uppercase flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">aspect_ratio</span>
-                Presets
-              </h3>
-              <div id="presets-grid" class="grid grid-cols-3 gap-2">
-                <button data-ratio="1:1" class="h-9 bg-black/40 border border-border-dark rounded-sm text-[10px] font-mono text-text-muted hover:border-primary hover:text-primary transition-colors">1:1</button>
-                <button data-ratio="16:9" class="h-9 bg-black/40 border border-border-dark rounded-sm text-[10px] font-mono text-text-muted hover:border-primary hover:text-primary transition-colors">16:9</button>
-                <button data-ratio="4:3" class="h-9 bg-black/40 border border-border-dark rounded-sm text-[10px] font-mono text-text-muted hover:border-primary hover:text-primary transition-colors">4:3</button>
-                <button data-ratio="3:2" class="h-9 bg-black/40 border border-border-dark rounded-sm text-[10px] font-mono text-text-muted hover:border-primary hover:text-primary transition-colors">3:2</button>
-                <button data-ratio="2:3" class="h-9 bg-black/40 border border-border-dark rounded-sm text-[10px] font-mono text-text-muted hover:border-primary hover:text-primary transition-colors">2:3</button>
-                <button data-ratio="9:16" class="h-9 bg-black/40 border border-border-dark rounded-sm text-[10px] font-mono text-text-muted hover:border-primary hover:text-primary transition-colors">9:16</button>
-              </div>
-            </div>
-            <div class="flex-1"></div>
-            <div class="p-6 bg-black/20">
-              <div class="flex flex-col items-center justify-center mb-6">
-                <span class="text-[10px] font-mono text-text-muted tracking-widest uppercase mb-2">Sponsored</span>
-                <div class="bg-background-dark border border-border-dark rounded-sm flex flex-col items-center justify-center relative overflow-hidden group w-[300px] h-[250px]">
-                  <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-30"></div>
-                  <span class="material-symbols-outlined text-primary/20 text-5xl mb-2">layers</span>
-                  <p class="text-[10px] font-mono text-text-muted">ADVERTISEMENT BLOCK</p>
-                  <p class="text-[8px] font-mono text-text-muted/50 mt-1">300 x 250</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="out-width-input" class="block text-[10px] font-mono text-text-muted uppercase mb-1">Resize Out W</label>
+                  <input id="out-width-input" type="number" min="16" placeholder="Original" class="w-full h-9 bg-background-dark border border-border-dark rounded px-2.5 font-mono text-xs text-text-main" />
+                </div>
+                <div>
+                  <label for="out-height-input" class="block text-[10px] font-mono text-text-muted uppercase mb-1">Resize Out H</label>
+                  <input id="out-height-input" type="number" min="16" placeholder="Auto" class="w-full h-9 bg-background-dark border border-border-dark rounded px-2.5 font-mono text-xs text-text-main" />
                 </div>
               </div>
-              <button id="render-btn" class="w-full h-12 bg-primary hover:bg-primary/90 text-background-dark font-bold text-sm tracking-wider rounded-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-[0_0_20px_rgba(0,240,255,0.2)]">
-                <span class="material-symbols-outlined">check_circle</span>
-                RENDER CROP
+            </div>
+
+            <!-- Saved Workflow Preset -->
+            <div class="pt-3 border-t border-border-dark">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] font-mono text-text-muted uppercase">Saved Workflows</span>
+                <button id="save-workflow-btn" type="button" class="text-[11px] font-mono text-primary hover:underline cursor-pointer">+ Save Current</button>
+              </div>
+              <div id="saved-workflows-list" class="flex flex-wrap gap-1.5 text-[11px] font-mono text-text-muted">
+                <span>No saved workflows yet.</span>
+              </div>
+            </div>
+
+            <!-- Export CTAs -->
+            <div class="space-y-2 pt-2">
+              <button
+                id="render-btn"
+                type="button"
+                class="w-full h-11 rounded bg-primary hover:bg-primary/90 text-background-dark font-bold text-xs font-mono tracking-wider transition-all cursor-pointer"
+              >
+                RENDER &amp; PREVIEW CROP →
+              </button>
+              <button
+                id="passport-sheet-btn"
+                type="button"
+                class="hidden w-full h-9 rounded border border-accent-green/50 bg-accent-green/10 text-accent-green font-mono text-xs hover:bg-accent-green/20 transition-colors cursor-pointer"
+              >
+                EXPORT 4×6" PRINTABLE SHEET (6-UP)
               </button>
             </div>
           </aside>
-        </section>
+        </div>
+      </section>
 
-        <!-- Export View -->
-        <section id="export-view" class="hidden flex-1 flex flex-col overflow-hidden">
-          <div class="flex-1 checkerboard flex items-center justify-center p-12 overflow-hidden">
-            <div class="relative shadow-2xl border border-border-dark bg-background-dark max-w-full max-h-full flex items-center justify-center overflow-hidden">
-              <img id="cropped-image" class="max-w-full max-h-full object-contain" />
+      <!-- BULK MODE VIEW (Up to 50 Images → Visual Bounding Box Grid → ZIP) -->
+      <section id="bulk-view" class="hidden mb-10">
+        <div class="rounded-lg border border-border-dark bg-surface p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-border-dark">
+            <div>
+              <h2 class="text-sm font-mono font-bold text-primary">
+                BULK WORKSPACE (<span id="bulk-count">0</span>/50 IMAGES)
+              </h2>
+              <p class="text-xs text-text-muted">
+                Apply one ratio or AI Prompt across all images, click any image to tweak manually, then download a single local ZIP.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="bulk-add-more-btn" type="button" class="px-3 py-2 rounded border border-border-dark bg-background-dark text-xs font-mono text-text-main hover:border-primary cursor-pointer">
+                + Add Images
+              </button>
+              <select id="bulk-ratio-select" class="h-9 rounded bg-background-dark border border-border-dark px-2.5 text-xs font-mono text-text-main">
+                <option value="1:1">1:1 Square (Shopify)</option>
+                <option value="4:5">4:5 Portrait (Instagram)</option>
+                <option value="16:9">16:9 Widescreen</option>
+                <option value="9:16">9:16 Vertical</option>
+                <option value="4:3">4:3 Etsy / Classic</option>
+              </select>
+              <button id="bulk-apply-ratio-btn" type="button" class="px-3 py-2 rounded border border-primary/50 bg-primary/10 text-primary text-xs font-mono hover:bg-primary/20 cursor-pointer">
+                Center-Crop All
+              </button>
+              <button id="bulk-ai-all-btn" type="button" class="px-3 py-2 rounded bg-primary text-background-dark font-bold text-xs font-mono hover:bg-primary/90 cursor-pointer">
+                ✦ AI Prompt All
+              </button>
+              <button id="bulk-download-zip-btn" type="button" class="px-4 py-2 rounded bg-accent-green text-background-dark font-bold text-xs font-mono hover:brightness-110 cursor-pointer">
+                DOWNLOAD ZIP ↓
+              </button>
             </div>
           </div>
-          <footer class="bg-surface border-t border-border-dark p-6 shrink-0">
-            <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
-              <div class="flex flex-col items-center lg:items-start gap-4 w-full lg:w-auto">
-                <p id="export-meta" class="font-mono text-text-muted text-xs tracking-wider uppercase"></p>
-                <div class="flex items-center gap-3 w-full lg:w-auto">
-                  <button id="reset-btn" class="flex-1 lg:flex-none px-6 py-3 bg-surface border border-border-dark text-text-main text-sm font-semibold rounded-sm hover:bg-border-dark transition-colors flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-[18px]">restart_alt</span>
-                    Reset
-                  </button>
-                  <a id="download-link" class="flex-1 lg:flex-none px-8 py-3 bg-accent-green text-background-dark text-sm font-bold rounded-sm hover:brightness-110 transition-all shadow-[0_0_15px_rgba(57,255,20,0.3)] flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-[18px]">download</span>
-                    Download .PNG
-                  </a>
-                </div>
-              </div>
-              <div class="flex flex-col items-center justify-center">
-                <span class="text-[10px] font-mono text-text-muted tracking-widest uppercase mb-2">Sponsored</span>
-                <div class="bg-background-dark border border-border-dark rounded-sm flex flex-col items-center justify-center relative overflow-hidden group w-full max-w-[728px] h-[90px]">
-                  <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-30"></div>
-                  <span class="material-symbols-outlined text-primary/20 text-2xl mb-1">layers</span>
-                  <p class="text-[10px] font-mono text-text-muted">ADVERTISEMENT BLOCK</p>
-                  <p class="text-[8px] font-mono text-text-muted/50 mt-1">728 x 90</p>
-                </div>
-              </div>
+
+          <div id="bulk-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- EXPORT PREVIEW VIEW -->
+      <section id="export-view" class="hidden mb-10">
+        <div class="rounded-lg border border-border-dark bg-surface overflow-hidden">
+          <div class="checkerboard min-h-[300px] sm:min-h-[420px] flex items-center justify-center p-6 sm:p-10">
+            <img id="cropped-image" alt="Cropped preview" class="max-w-full max-h-[60vh] object-contain shadow-2xl border border-border-dark" />
+          </div>
+          <div class="p-4 sm:p-5 border-t border-border-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono text-primary font-bold">READY FOR DOWNLOAD · 100% LOCAL</div>
+              <p id="export-meta" class="font-mono text-text-muted text-xs mt-1"></p>
             </div>
-          </footer>
-        </section>
-      </main>
+            <div class="flex flex-wrap gap-2.5 w-full sm:w-auto">
+              <button id="edit-again-btn" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded border border-border-dark text-xs font-mono text-text-main hover:border-primary cursor-pointer">
+                ← Adjust Crop
+              </button>
+              <button id="reset-btn" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded border border-border-dark text-xs font-mono text-text-muted hover:text-text-main cursor-pointer">
+                New Image
+              </button>
+              <a id="download-link" class="flex-1 sm:flex-none text-center px-6 py-2.5 rounded bg-accent-green text-background-dark font-bold text-xs font-mono hover:brightness-110">
+                DOWNLOAD FILE ↓
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEO & Editorial Content Section (Injected per programmatic page) -->
+      <section id="seo-content" class="space-y-6 mt-8 pt-8 border-t border-border-dark">
+        <!--SEO_CONTENT_PLACEHOLDER-->
+      </section>
+    </main>
+
+    <!-- Pro / Credit Pack Upgrade Modal -->
+    <div id="pro-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Upgrade to Pro AI Cropping">
+      <div class="w-full max-w-xl rounded-lg border border-primary/40 bg-surface p-6 shadow-2xl space-y-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-mono text-primary tracking-widest uppercase">PRO AI PROMPT &amp; BULK CREDITS</div>
+            <h2 class="text-xl font-bold text-text-main mt-1">Unlimited AI Prompt Cropping &amp; Bulk Workflows</h2>
+          </div>
+          <button id="close-pro-modal" type="button" class="text-text-muted hover:text-text-main font-mono text-lg px-2 cursor-pointer">×</button>
+        </div>
+
+        <p id="pro-modal-reason" class="text-xs sm:text-sm text-text-muted leading-relaxed">
+          Manual local cropping &amp; batch ZIP downloads stay free forever. Upgrade for unlimited Gemini Vision Prompt-to-Crop across 50-photo batches and unlimited saved multi-aspect workflows.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded border border-primary/40 bg-background-dark p-4">
+            <div class="text-xs font-mono text-primary font-bold">PRO MONTHLY</div>
+            <div class="text-2xl font-bold font-mono text-text-main mt-1">$7 <span class="text-xs text-text-muted font-normal">/ month</span></div>
+            <ul class="text-xs text-text-muted space-y-1.5 mt-3">
+              <li>✓ 1,500 AI Prompt Crops / mo</li>
+              <li>✓ Bulk 50-photo Prompt → ZIP</li>
+              <li>✓ Unlimited Saved Workflows</li>
+              <li>✓ Ad-free studio workspace</li>
+            </ul>
+          </div>
+          <div class="rounded border border-border-dark bg-background-dark p-4">
+            <div class="text-xs font-mono text-accent-green font-bold">ONE-TIME CREDIT PACK</div>
+            <div class="text-2xl font-bold font-mono text-text-main mt-1">$9 <span class="text-xs text-text-muted font-normal">one-time</span></div>
+            <ul class="text-xs text-text-muted space-y-1.5 mt-3">
+              <li>✓ 500 AI Prompt Crops (never expire)</li>
+              <li>✓ Works on Bulk 50-photo batches</li>
+              <li>✓ Zero subscription commitment</li>
+              <li>✓ Full-res local Canvas privacy</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Instant Early-Access / Checkout Request Form -->
+        <form id="pro-request-form" class="space-y-2.5 pt-2 border-t border-border-dark">
+          <label for="pro-email-input" class="block text-xs font-mono text-text-main">Get instant Pro access link (Stripe checkout &amp; API key):</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pro-email-input" type="email" required placeholder="you@company.com" class="flex-1 h-10 bg-background-dark border border-border-dark rounded px-3 text-sm text-text-main focus:outline-none focus:border-primary" />
+            <select id="pro-plan-select" class="h-10 bg-background-dark border border-border-dark rounded px-2.5 text-xs font-mono text-text-main">
+              <option value="$7/mo Pro">$7/mo Pro</option>
+              <option value="$9 Credit Pack">$9 Pack (500 crops)</option>
+            </select>
+            <button type="submit" class="h-10 px-4 rounded bg-primary text-background-dark font-bold text-xs font-mono hover:bg-primary/90 cursor-pointer shrink-0">
+              GET PRO KEY →
+            </button>
+          </div>
+          <div id="pro-form-status" class="text-xs font-mono text-accent-green hidden"></div>
+        </form>
+
+        <!-- Existing Key Unlock -->
+        <div class="pt-3 border-t border-border-dark flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="pro-key-input" type="text" placeholder="Already have a Pro key? Paste it here..." class="flex-1 h-9 bg-background-dark border border-border-dark rounded px-3 text-xs font-mono text-text-main" />
+          <button id="save-pro-key-btn" type="button" class="h-9 px-3 rounded border border-border-dark text-xs font-mono text-text-main hover:border-primary hover:text-primary cursor-pointer">
+            Activate Key
+          </button>
+        </div>
+      </div>
     </div>
+
+    <!-- Clean Footer -->
+    <footer class="border-t border-border-dark bg-surface/80 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
+          <div>
+            <div class="font-bold text-sm text-text-main mb-2">Online Image Cropper</div>
+            <p class="text-text-muted leading-relaxed">
+              Privacy-first HTML5 Canvas image cropper enhanced with lightweight AI Prompt-to-Crop bounding boxes, bulk ZIP export, and platform safe-zone guides.
+            </p>
+          </div>
+          <div>
+            <div class="font-mono font-bold text-text-main uppercase tracking-wider mb-2">Creator Tools</div>
+            <ul class="space-y-1.5 text-text-muted">
+              <li><a href="/crop-image-for-instagram/" class="hover:text-primary">Instagram 4:5 &amp; Reels Cropper</a></li>
+              <li><a href="/youtube-thumbnail-cropper/" class="hover:text-primary">YouTube Thumbnail (1280×720)</a></li>
+              <li><a href="/linkedin-banner-cropper/" class="hover:text-primary">LinkedIn Banner (1584×396)</a></li>
+              <li><a href="/circle-crop-image/" class="hover:text-primary">Circle Crop Transparent PNG</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-mono font-bold text-text-main uppercase tracking-wider mb-2">E-Commerce &amp; Docs</div>
+            <ul class="space-y-1.5 text-text-muted">
+              <li><a href="/bulk-ai-image-cropper/" class="hover:text-primary">Bulk AI Image Cropper (50 → ZIP)</a></li>
+              <li><a href="/shopify-product-image-cropper/" class="hover:text-primary">Shopify &amp; Etsy 2048px Cropper</a></li>
+              <li><a href="/passport-photo-cropper/" class="hover:text-primary">Free Local Passport Photo Cropper</a></li>
+              <li><a href="/crop-to-kb/" class="hover:text-primary">Crop &amp; Compress to Exact KB</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-mono font-bold text-text-main uppercase tracking-wider mb-2">Trust &amp; AI</div>
+            <ul class="space-y-1.5 text-text-muted">
+              <li><a href="/privacy/" class="hover:text-primary">Privacy Policy</a></li>
+              <li><a href="/terms/" class="hover:text-primary">Terms of Service</a></li>
+              <li><a href="/llms.txt" class="hover:text-primary">llms.txt (AI Agent Reference)</a></li>
+              <li><a href="/sitemap.xml" class="hover:text-primary">XML Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-border-dark flex flex-wrap justify-between gap-2 text-[11px] font-mono text-text-muted">
+          <span>© 2027 Online Image Cropper · Local Canvas Processing</span>
+          <span>Zero full-res uploads · Instant ZIP export</span>
+        </div>
+      </div>
+    </footer>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
